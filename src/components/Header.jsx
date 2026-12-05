@@ -1,73 +1,30 @@
-// FruitSketch header – React + Tailwind CSS
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { DRAWING_MODES } from "../data/fruits";
+import { PlusIcon, BasketIcon, EaselIcon, PencilIcon, ImageIcon, LightbulbIcon, GiftIcon, ChevronDownIcon, PersonIcon, InfoIcon, EnvelopeIcon } from "./Icons";
 
-/* ---------- small icons ---------- */
-function PlusIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-9 w-9" aria-hidden="true">
-      <circle cx="12" cy="12" r="11" fill="#000" />
-      <path d="M12 6.5v11M6.5 12h11" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function FrogIcon() {
-  return (
-    <svg viewBox="0 0 32 24" className="h-6 w-8 shrink-0" aria-hidden="true">
-      <circle cx="9" cy="7" r="5" fill="#000" />
-      <circle cx="23" cy="7" r="5" fill="#000" />
-      <circle cx="9" cy="7" r="2.2" fill="#fff" />
-      <circle cx="23" cy="7" r="2.2" fill="#fff" />
-      <ellipse cx="16" cy="15" rx="14" ry="8" fill="#000" />
-      <path d="M7 15q9 6 18 0" stroke="#fff" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function UserIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-[60px] w-[60px]" aria-hidden="true">
-      <circle cx="12" cy="8" r="4.6" fill="#000" />
-      <path d="M2.5 24c0-6 4.2-9.5 9.5-9.5s9.5 3.5 9.5 9.5z" fill="#000" />
-    </svg>
-  );
-}
+const MODE_ICONS = {
+  practice: ImageIcon,
+  test: LightbulbIcon,
+  bonus: GiftIcon,
+};
 
 function Chevron({ open }) {
-  return (
-    <svg
-      viewBox="0 0 12 12"
-      className={`h-3 w-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
-      aria-hidden="true"
-    >
-      <path d="M2 4l4 4 4-4" stroke="#000" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <ChevronDownIcon className={open ? "chevron is-open" : "chevron"} />;
 }
 
-function SoundIcon({ on }) {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="#000" />
-      {on ? (
-        <path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="#000" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-      ) : (
-        <path d="M16 9l5 6M21 9l-5 6" stroke="#000" strokeWidth="1.8" strokeLinecap="round" />
-      )}
-    </svg>
-  );
-}
-
-/* ---------- helpers ---------- */
-// closes a dropdown when you click outside it or press Escape
 function useDropdown() {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
   useEffect(() => {
-    if (!open) return;
-    const onClick = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    if (!open) return undefined;
+    const onClick = (event) => {
+      if (ref.current && !ref.current.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", onClick);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -79,27 +36,21 @@ function useDropdown() {
   return { open, setOpen, ref };
 }
 
-const MODES = [
-  { id: "practice", label: "Practice Mode", emoji: "✏️", hint: "Draw with a guide" },
-  { id: "test", label: "Test Mode", emoji: "🎯", hint: "Draw without help" },
-  { id: "bonus", label: "Bonus Mode", emoji: "🎁", hint: "Fun challenges" },
-];
-
 const NAV_ITEMS = [
-  { id: "new-drawing", label: "New Drawing", icon: <PlusIcon /> },
-  { id: "fruit-list", label: "Fruit List", icon: <span className="text-2xl">🍎</span> },
-  { id: "new-design", label: "New Design", icon: <span className="text-2xl">🎨</span> },
+  {
+    id: "new-drawing",
+    label: <>New<br />Drawing</>,
+    icon: <PlusIcon />,
+  },
+  { id: "fruit-list", label: <>Fruit<br />List</>, icon: <BasketIcon /> },
+  { id: "new-design", label: <>New<br />Design</>, icon: <EaselIcon /> },
 ];
 
-/* ---------- main component ---------- */
 export default function Header({
-  mode = "practice",
+  mode = null,
   onModeChange = () => {},
   activeNav = "new-drawing",
   onNavigate = () => {},
-  stars = 0,
-  soundOn = true,
-  onToggleSound = () => {},
   childName = "User-00",
   childList = [],
   onSwitchChild = () => {},
@@ -108,167 +59,144 @@ export default function Header({
 }) {
   const modeMenu = useDropdown();
   const profileMenu = useDropdown();
-  const currentMode = MODES.find((m) => m.id === mode) ?? MODES[0];
+  const currentMode = DRAWING_MODES.find((item) => item.id === mode);
 
   return (
-    <header className="relative z-10 w-full border border-[#555] bg-panel px-3 py-3">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        {/* ============ LEFT: mode + quick actions ============ */}
-        <div className="flex flex-col gap-3">
-          {/* Mode dropdown */}
-          <div ref={modeMenu.ref} className="relative w-[205px]">
-            <button
-              onClick={() => modeMenu.setOpen(!modeMenu.open)}
-              aria-haspopup="listbox"
-              aria-expanded={modeMenu.open}
-              className="flex w-full items-center gap-4 bg-modebox px-3 py-2 text-left transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-page"
-            >
-              <FrogIcon />
-              <span className="flex-1 text-[11px] font-bold text-black">{currentMode.label}</span>
-              <Chevron open={modeMenu.open} />
-            </button>
-
-            {modeMenu.open && (
-              <ul role="listbox" className="absolute left-0 top-full z-30 mt-1 w-full border border-[#555] bg-white shadow-lg">
-                {MODES.map((m) => (
-                  <li key={m.id}>
-                    <button
-                      role="option"
-                      aria-selected={m.id === mode}
-                      onClick={() => {
-                        onModeChange(m.id);
-                        modeMenu.setOpen(false);
-                      }}
-                      className={`flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-navbtn ${
-                        m.id === mode ? "bg-modebox/40" : ""
-                      }`}
-                    >
-                      <span className="text-lg">{m.emoji}</span>
-                      <span className="flex flex-col">
-                        <span className="text-[11px] font-bold text-black">{m.label}</span>
-                        <span className="text-[10px] text-gray-600">{m.hint}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {/* Quick action buttons */}
-          <nav className="flex gap-4">
-            {NAV_ITEMS.map((item) => {
-              const active = item.id === activeNav;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => onNavigate(item.id)}
-                  aria-current={active ? "page" : undefined}
-                  className="group flex w-[46px] flex-col items-center gap-1 focus:outline-none"
-                >
-                  <span
-                    className={`flex h-[46px] w-[46px] items-center justify-center transition group-hover:bg-white group-focus-visible:ring-2 group-focus-visible:ring-page ${
-                      active ? "bg-white ring-2 ring-userbox" : "bg-navbtn"
-                    }`}
+    <header className="app-header">
+      <div className="header-left">
+        <div ref={modeMenu.ref} className="dropdown-wrap mode-wrap">
+          <button
+            type="button"
+            className="mode-trigger"
+            onClick={() => modeMenu.setOpen(!modeMenu.open)}
+            aria-haspopup="listbox"
+            aria-expanded={modeMenu.open}
+          >
+            {currentMode ? (currentMode.id === "practice" ? <ImageIcon /> : currentMode.id === "test" ? <LightbulbIcon /> : <GiftIcon />) : <PencilIcon />}
+            <span>{currentMode ? `${currentMode.label} Mode` : "Selected Mode"}</span>
+            <Chevron open={modeMenu.open} />
+          </button>
+          {modeMenu.open && (
+            <ul className="dropdown-menu mode-menu" role="listbox" aria-label="Select drawing mode">
+              {DRAWING_MODES.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={item.id === mode}
+                    className="dropdown-option"
+                    onClick={() => {
+                      onModeChange(item.id);
+                      modeMenu.setOpen(false);
+                    }}
                   >
-                    {item.icon}
-                  </span>
-                  <span className={`text-center text-[10px] leading-[1.15] ${active ? "font-bold text-black" : "text-gray-800"}`}>
-                    {item.label}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
+                    <span className="mode-option-icon" aria-hidden="true">{(() => {
+                      const ModeIcon = MODE_ICONS[item.id];
+                      return <ModeIcon />;
+                    })()}</span>
+                    <span><strong>{item.label} Mode</strong><small>{item.hint}</small></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        {/* ============ CENTER: title ============ */}
-        <div className="order-last w-full bg-titlebox px-4 py-3 text-center sm:order-none sm:mx-auto sm:max-w-[535px] sm:flex-1">
-          <h1 className="text-[22px] font-bold leading-tight text-black">Fruit Sketch</h1>
-          <p className="mt-2 text-[21px] leading-tight text-black">Draw &amp; Learn with us!!</p>
-        </div>
-
-        {/* ============ RIGHT: stars, sound, profile ============ */}
-        <div className="flex items-start gap-3">
-          {/* stars + sound */}
-          <div className="flex flex-col items-stretch gap-2 pt-1">
-            <div
-              className="flex items-center justify-center gap-1.5 bg-titlebox px-3 py-1.5"
-              title="Stars earned"
-              aria-label={`${stars} stars earned`}
+        <nav className="quick-nav" aria-label="Main navigation">
+          {NAV_ITEMS.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              className={item.id === activeNav ? "nav-tile is-active" : "nav-tile"}
+              onClick={() => onNavigate(item.id)}
+              aria-current={item.id === activeNav ? "page" : undefined}
             >
-              <span className="text-lg leading-none">⭐</span>
-              <span className="text-sm font-bold text-black">{stars}</span>
+              <span className="nav-tile-icon">{item.icon}</span>
+              <span className="nav-tile-label">{item.label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      <div className="brand-panel">
+        <div className="brand-row">
+          <PencilIcon className="brand-mark" />
+          <h1>Fruit Sketch</h1>
+        </div>
+        <p>Draw &amp; Learn with us!!</p>
+      </div>
+
+      <div className="header-right">
+        <nav className="header-links" aria-label="About and contact">
+          <Link to="/about" className="header-link about-link"><InfoIcon /> About Us</Link>
+          <Link to="/contact" className="header-link contact-link"><EnvelopeIcon /> Contact Us</Link>
+        </nav>
+
+        <div ref={profileMenu.ref} className="dropdown-wrap profile-wrap">
+          <button
+            type="button"
+            className="profile-button"
+            onClick={() => profileMenu.setOpen(!profileMenu.open)}
+            aria-haspopup="menu"
+            aria-expanded={profileMenu.open}
+            aria-label={`Open profile menu for ${childName}`}
+          >
+            <span className="avatar"><PersonIcon /></span>
+            <span className="profile-name">{childName}</span>
+          </button>
+          {profileMenu.open && (
+            <div className="dropdown-menu profile-menu" role="menu">
+              {childList.length > 0 && (
+                <div className="child-switcher">
+                  <p className="dropdown-label">Switch profile</p>
+                  {childList.map((name) => (
+                    <button
+                      type="button"
+                      key={name}
+                      role="menuitem"
+                      className="dropdown-option"
+                      onClick={() => {
+                        onSwitchChild(name);
+                        profileMenu.setOpen(false);
+                      }}
+                    >
+                      <span className="avatar avatar-small">{name.slice(0, 1)}</span>
+                      <span>{name}</span>
+                      {name === childName && <span className="checkmark">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                className="dropdown-option"
+                onClick={() => {
+                  onParentDashboard();
+                  profileMenu.setOpen(false);
+                }}
+              >
+                Parent dashboard
+              </button>
+              <Link to="/login" role="menuitem" className="dropdown-option" onClick={() => profileMenu.setOpen(false)}>
+                Sign in
+              </Link>
+              <Link to="/signup" role="menuitem" className="dropdown-option" onClick={() => profileMenu.setOpen(false)}>
+                Create account
+              </Link>
+              <button
+                type="button"
+                role="menuitem"
+                className="dropdown-option signout-option"
+                onClick={() => {
+                  onLogout();
+                  profileMenu.setOpen(false);
+                }}
+              >
+                Log out
+              </button>
             </div>
-            <button
-              onClick={onToggleSound}
-              aria-pressed={soundOn}
-              aria-label={soundOn ? "Turn sound off" : "Turn sound on"}
-              className="flex items-center justify-center bg-titlebox py-1.5 transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-page"
-            >
-              <SoundIcon on={soundOn} />
-            </button>
-          </div>
-
-          {/* profile */}
-          <div ref={profileMenu.ref} className="relative flex flex-col items-center gap-3">
-            <button
-              onClick={() => profileMenu.setOpen(!profileMenu.open)}
-              aria-haspopup="menu"
-              aria-expanded={profileMenu.open}
-              aria-label="Open profile menu"
-              className="flex h-[76px] w-[76px] items-end justify-center overflow-hidden rounded-full bg-avatar transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-page"
-            >
-              <UserIcon />
-            </button>
-            <span className="bg-userbox px-4 py-2 text-[11px] font-bold text-black">{childName}</span>
-
-            {profileMenu.open && (
-              <div role="menu" className="absolute right-0 top-[84px] z-30 w-48 border border-[#555] bg-white shadow-lg">
-                {childList.length > 0 && (
-                  <div className="border-b border-gray-300 py-1">
-                    <p className="px-3 py-1 text-[10px] text-gray-600">Switch child</p>
-                    {childList.map((c) => (
-                      <button
-                        key={c}
-                        role="menuitem"
-                        onClick={() => {
-                          onSwitchChild(c);
-                          profileMenu.setOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-[11px] hover:bg-navbtn ${
-                          c === childName ? "font-bold" : ""
-                        }`}
-                      >
-                        {c}
-                        {c === childName && <span>✓</span>}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    onParentDashboard();
-                    profileMenu.setOpen(false);
-                  }}
-                  className="block w-full px-3 py-2 text-left text-[11px] hover:bg-navbtn"
-                >
-                  Parent dashboard
-                </button>
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    onLogout();
-                    profileMenu.setOpen(false);
-                  }}
-                  className="block w-full border-t border-gray-300 px-3 py-2 text-left text-[11px] hover:bg-navbtn"
-                >
-                  Log out
-                </button>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </header>
