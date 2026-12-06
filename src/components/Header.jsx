@@ -39,11 +39,11 @@ function useDropdown() {
 const NAV_ITEMS = [
   {
     id: "new-drawing",
-    label: <>New<br />Drawing</>,
+    label: <>New<br /> Drawing</>,
     icon: <PlusIcon />,
   },
-  { id: "fruit-list", label: <>Fruit<br />List</>, icon: <BasketIcon /> },
-  { id: "new-design", label: <>New<br />Design</>, icon: <EaselIcon /> },
+  { id: "fruit-list", label: <>Fruit<br /> List</>, icon: <BasketIcon /> },
+  { id: "new-design", label: <>New<br /> Design</>, icon: <EaselIcon /> },
 ];
 
 export default function Header({
@@ -108,7 +108,9 @@ export default function Header({
               type="button"
               key={item.id}
               className={item.id === activeNav ? "nav-tile is-active" : "nav-tile"}
-              onClick={() => onNavigate(item.id)}
+              onClick={() => {
+                onNavigate(item.id);
+              }}
               aria-current={item.id === activeNav ? "page" : undefined}
             >
               <span className="nav-tile-icon">{item.icon}</span>
@@ -128,8 +130,8 @@ export default function Header({
 
       <div className="header-right">
         <nav className="header-links" aria-label="About and contact">
-          <Link to="/about" className="header-link about-link"><InfoIcon /> About Us</Link>
-          <Link to="/contact" className="header-link contact-link"><EnvelopeIcon /> Contact Us</Link>
+          <Link to="/about" className="header-link about-link"><InfoIcon /> <span className="link-text">About Us</span></Link>
+          <Link to="/contact" className="header-link contact-link"><EnvelopeIcon /> <span className="link-text">Contact Us</span></Link>
         </nav>
 
         <div ref={profileMenu.ref} className="dropdown-wrap profile-wrap">

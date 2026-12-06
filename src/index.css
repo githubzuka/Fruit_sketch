@@ -607,7 +607,7 @@ input:focus-visible {
 .sketch-layout {
   display: grid;
   min-height: min(690px, calc(100vh - 178px));
-  grid-template-columns: minmax(0, 2.45fr) minmax(255px, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(230px, 22vw, 285px);
   gap: 10px;
 }
 
@@ -640,8 +640,9 @@ input:focus-visible {
 }
 
 .setup-panel {
+  align-self: start;
   overflow: auto;
-  padding: 16px;
+  padding: 12px;
 }
 
 .setup-section {
@@ -671,15 +672,15 @@ input:focus-visible {
 
 .mode-options {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .mode-option {
   display: flex;
-  min-height: 61px;
+  min-height: 48px;
   align-items: center;
-  gap: 9px;
-  padding: 7px;
+  gap: 8px;
+  padding: 5px 8px;
   border: 1px solid #888;
   background: #fffafa;
   cursor: pointer;
@@ -693,12 +694,13 @@ input:focus-visible {
 
 .mode-option-emoji {
   display: grid;
-  width: 37px;
-  height: 37px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
   place-items: center;
+  border-radius: 8px;
   background: #efedf8;
-  font-size: 20px;
+  font-size: 17px;
 }
 
 .mode-option-copy {
@@ -719,7 +721,8 @@ input:focus-visible {
 
 .mode-option-arrow {
   margin-left: auto;
-  font-size: 23px;
+  font-size: 18px;
+  line-height: 1;
 }
 
 .fruit-picker-grid {
@@ -856,7 +859,7 @@ input:focus-visible {
   min-width: 0;
   min-height: 470px;
   grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 2.45fr) minmax(255px, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(230px, 22vw, 285px);
   gap: 10px;
   padding: 0;
 }
@@ -1488,198 +1491,595 @@ input:focus-visible {
   clip-path: inset(50%);
 }
 
-@media (max-width: 900px) {
-  .app-header {
-    grid-template-columns: minmax(190px, 230px) minmax(220px, 1fr) 155px;
-    gap: 10px;
-  }
+/* ==========================================================================
+   Responsive layer
+   - Desktop  : 1100px and up (original Figma layout)
+   - Tablet   : 681px – 1099px
+   - Mobile   : 680px and below
+   - Phone landscape : short viewports (height <= 520px)
+   ========================================================================== */
 
-  .header-left {
-    gap: 10px;
-  }
+/* ---- Fixes that apply at every size ------------------------------------- */
 
-  .quick-nav {
-    gap: 5px;
-  }
-
-  .nav-tile {
-    width: 60px;
-  }
-
-  .brand-panel p {
-    font-size: 17px;
-  }
-
-  .sketch-layout,
-  .drawing-card {
-    grid-template-columns: minmax(0, 1.8fr) minmax(235px, 1fr);
-  }
-
-  .fruit-grid,
-  .template-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-@media (max-width: 680px) {
+img,
+svg,
+canvas {
+  max-width: 100%;
+}
+
+.drawing-surface {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.canvas-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.canvas-actions button svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+
+.mode-trigger > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "button" links that were used on some pages but had no style */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 130ms ease;
+}
+
+.button-primary {
+  background: #5548a5;
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: #3f3585;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+}
+
+/* Keep the page from ever scrolling sideways */
+.app-shell {
+  overflow-x: hidden;
+}
+
+/* ---- Tablet and below (<= 1099px): stacked header ------------------------ */
+
+@media (max-width: 1099px) {
   .app-header {
-    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "brand brand"
-      "left right";
-    gap: 9px;
-    padding: 9px;
+      "brand brand brand"
+      "mode  links profile"
+      "nav   links profile";
+    align-items: center;
+    gap: 10px 16px;
+    padding: 10px 14px;
   }
 
-  .header-left {
-    grid-area: left;
-    gap: 8px;
-  }
-
-  .mode-wrap,
-  .mode-trigger {
-    width: 100%;
-  }
-
-  .quick-nav {
-    justify-content: space-between;
-    gap: 2px;
-  }
-
-  .nav-tile {
-    width: 58px;
-  }
-
-  .nav-tile-icon {
-    width: 39px;
-    height: 39px;
-  }
-
-  .nav-plus {
-    width: 32px;
-    height: 32px;
-    font-size: 27px;
-  }
-
-  .nav-tile-label {
-    font-size: 9px;
+  /* let the individual pieces take part in the header grid */
+  .header-left,
+  .header-right {
+    display: contents;
   }
 
   .brand-panel {
     grid-area: brand;
-    grid-row: 1;
-    padding: 5px;
+    width: 100%;
+    padding: 6px 12px;
   }
 
   .brand-panel h1 {
-    font-size: 19px;
+    font-size: 24px;
   }
 
   .brand-panel p {
-    margin-top: 3px;
-    font-size: 14px;
+    margin-top: 4px;
+    font-size: 17px;
   }
 
-  .header-right {
-    grid-area: right;
-    align-items: center;
-    gap: 5px;
+  .mode-wrap {
+    grid-area: mode;
+    max-width: 340px;
+  }
+
+  .quick-nav {
+    grid-area: nav;
+    gap: 14px;
   }
 
   .header-links {
+    grid-area: links;
     flex-direction: column;
-    gap: 4px;
-    padding-top: 0;
-  }
-
-  .header-links a {
-    min-height: 26px;
-    padding: 7px 6px;
-    font-size: 8px;
-  }
-
-  .avatar {
-    width: 48px;
-    height: 48px;
-  }
-
-  .avatar svg {
-    width: 36px;
-    height: 36px;
-  }
-
-  .profile-button {
-    gap: 4px;
-  }
-
-  .profile-name {
-    min-width: 53px;
-    padding: 6px 5px;
-    font-size: 8px;
-  }
-
-  .app-header {
-    grid-template-rows: auto auto;
-  }
-
-  .sketch-page {
-    min-height: unset;
-  }
-
-  .sketch-layout {
-    min-height: unset;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .canvas-placeholder {
-    min-height: 48vh;
-    border-width: 4px;
-  }
-
-  .setup-panel {
-    max-height: 58vh;
-    padding: 12px;
-  }
-
-  .drawing-card {
-    height: auto;
-    min-height: unset;
-    grid-template-columns: 1fr;
+    align-items: stretch;
     gap: 8px;
     padding: 0;
   }
 
-  .canvas-area {
-    min-height: 48vh;
-    height: 58vh;
-    max-height: 560px;
-    border-width: 4px;
+  .header-links a {
+    justify-content: center;
   }
 
-  .canvas-side-panel {
+  .profile-wrap {
+    grid-area: profile;
+  }
+
+  .nav-tile-label {
+    font-size: 11px;
+  }
+
+  .mode-trigger > span {
+    font-size: 12px;
+  }
+
+  /* bigger, easier to read text */
+  .setup-step,
+  .eyebrow {
+    font-size: 11px;
+  }
+
+  .setup-description {
+    font-size: 12px;
+  }
+
+  .mode-option-copy strong,
+  .fruit-choice-name {
+    font-size: 13px;
+  }
+
+  .mode-option-copy small {
+    font-size: 11px;
+  }
+
+  .sidebar-heading,
+  .control-label,
+  .canvas-actions button,
+  .submit-panel p,
+  .text-button,
+  .dropdown-option {
+    font-size: 12px;
+  }
+
+  .sidebar-heading span,
+  .dropdown-option small,
+  .dropdown-label {
+    font-size: 10px;
+  }
+
+  .page-intro-row p,
+  .design-tip p,
+  .dashboard-card p,
+  .dashboard-stat span {
+    font-size: 13px;
+  }
+
+  .fruit-card-copy p {
+    font-size: 12px;
+  }
+
+  .template-name {
+    font-size: 13px;
+  }
+
+  .template-link,
+  .template-tag {
+    font-size: 11px;
+  }
+
+  .footer-copy {
+    margin-left: 0;
+  }
+}
+
+/* ---- Tablet only (681px – 1099px) --------------------------------------- */
+
+@media (min-width: 681px) and (max-width: 1099px) {
+  .sketch-page {
     min-height: 0;
-    padding: 10px;
+  }
+
+  .sketch-layout {
+    min-height: 0;
+    height: clamp(500px, calc(100vh - 250px), 820px);
+    grid-template-columns: minmax(0, 1fr) clamp(210px, 28vw, 260px);
+  }
+
+  .drawing-card {
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) clamp(210px, 28vw, 260px);
+  }
+
+  .canvas-placeholder {
+    min-height: 0;
+  }
+
+  .setup-panel {
+    padding: 14px;
+  }
+
+  .tool-button {
+    height: 52px;
+  }
+
+  .tool-button svg {
+    width: 34px;
+    height: 34px;
   }
 
   .reference-image,
   .challenge-target {
-    min-height: 165px;
-  }
-
-  .reference-image img {
-    height: 165px;
+    min-height: 120px;
   }
 
   .fruit-grid,
-  .template-grid,
+  .template-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
   .dashboard-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .inner-page {
-    min-height: unset;
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .about-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-values {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---- Mobile (<= 680px) --------------------------------------------------- */
+
+@media (max-width: 680px) {
+  .app-shell {
+    padding: 4px;
+  }
+
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand   brand"
+      "mode    profile"
+      "nav     links";
+    gap: 8px 10px;
+    padding: 8px;
+  }
+
+  .brand-panel {
+    padding: 4px 8px;
+  }
+
+  .brand-row {
+    gap: 7px;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+  }
+
+  .brand-panel h1 {
+    font-size: 20px;
+  }
+
+  .brand-panel p {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+
+  .mode-wrap {
+    max-width: none;
+  }
+
+  .mode-trigger {
+    min-height: 44px;
+  }
+
+  .mode-trigger > span {
+    font-size: 13px;
+  }
+
+  /* profile: avatar and name side by side so the row stays short */
+  .profile-wrap {
+    align-self: center;
+  }
+
+  .profile-button {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .avatar svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .profile-name {
+    min-width: 0;
+    padding: 8px 8px;
+    font-size: 10px;
+  }
+
+  .quick-nav {
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .nav-tile {
+    width: 56px;
+  }
+
+  .nav-tile-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .nav-tile-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .header-links {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .header-links a {
+    min-height: 34px;
+    padding: 7px 12px;
+    font-size: 11px;
+  }
+
+  .dropdown-option {
+    min-height: 44px;
+  }
+
+  .mode-menu {
+    width: min(300px, calc(100vw - 20px));
+  }
+
+  .profile-menu {
+    width: min(230px, calc(100vw - 20px));
+  }
+
+  .page-content {
+    margin-top: 6px;
+  }
+
+  /* --- drawing page: setup steps --- */
+  .sketch-page {
+    min-height: 0;
+  }
+
+  .sketch-layout {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  /* choices first, decorative canvas preview after them */
+  .sketch-layout > .setup-panel {
+    order: -1;
+    align-self: stretch;
+    max-height: none;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  .canvas-placeholder {
+    min-height: clamp(260px, 48vh, 480px);
+    border-width: 4px;
+  }
+
+  .setup-section h2 {
+    font-size: 19px;
+  }
+
+  /* the three modes become compact tiles so the canvas gets the room */
+  .mode-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .mode-option {
+    min-height: 78px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+
+  .mode-option-emoji {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+
+  .mode-option-copy {
+    justify-items: center;
+  }
+
+  .mode-option-copy strong {
+    font-size: 12px;
+  }
+
+  .mode-option-copy small,
+  .mode-option-arrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .fruit-picker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .fruit-choice {
+    min-height: 96px;
+  }
+
+  .fruit-choice-image {
+    height: 62px;
+  }
+
+  .target-setup .setup-reference {
+    height: 170px;
+  }
+
+  .target-instruction {
+    min-height: 150px;
+    font-size: 13px;
+  }
+
+  .start-drawing-button,
+  .submit-button {
+    min-height: 46px;
+    font-size: 14px;
+  }
+
+  .text-button {
+    padding: 10px;
+  }
+
+  /* --- drawing page: canvas + tools --- */
+  .drawing-card {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .canvas-area {
+    height: clamp(340px, 62vh, 600px);
+    min-height: 0;
+    border-width: 4px;
+  }
+
+  .canvas-side-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  .tool-button {
+    height: 50px;
+  }
+
+  .tool-button svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .reference-image,
+  .challenge-target {
+    height: 150px;
+    min-height: 0;
+    flex: none;
+  }
+
+  .reference-image img {
+    max-height: 150px;
+  }
+
+  .challenge-target {
+    padding: 10px;
+  }
+
+  .challenge-target strong {
+    font-size: 20px;
+  }
+
+  .canvas-options {
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .color-swatches {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .color-swatch {
+    width: 32px;
+    height: 32px;
+  }
+
+  .size-control input {
+    height: 24px;
+  }
+
+  .canvas-actions button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .submit-panel {
+    padding: 10px;
+  }
+
+  /* --- inner pages --- */
+  .inner-page {
+    min-height: 0;
     padding: 14px;
+  }
+
+  .page-intro {
+    margin-bottom: 14px;
+  }
+
+  .page-intro h1 {
+    font-size: 24px;
   }
 
   .page-intro-row {
@@ -1687,17 +2087,62 @@ input:focus-visible {
     flex-direction: column;
   }
 
+  .page-intro-row .button {
+    align-self: flex-start;
+  }
+
   .search-field {
     width: 100%;
+    min-height: 44px;
+  }
+
+  .search-field input {
+    font-size: 16px; /* stops iOS zooming into the field */
+  }
+
+  .fruit-grid,
+  .template-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .fruit-card {
-    min-height: 115px;
+    padding: 14px 8px 12px;
   }
 
   .fruit-illustration {
-    width: 76px;
-    height: 90px;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+  }
+
+  .fruit-illustration svg {
+    width: 54px;
+    height: 54px;
+  }
+
+  .fruit-card-copy p {
+    margin: 4px 0 10px;
+    font-size: 12px;
+  }
+
+  .text-link {
+    min-height: 36px;
+    padding: 8px 14px;
+  }
+
+  .template-card {
+    min-height: 0;
+  }
+
+  .template-illustration {
+    height: 80px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .design-tip {
@@ -1705,6 +2150,636 @@ input:focus-visible {
   }
 
   .design-tip .text-link {
-    margin-left: 31px;
+    margin-left: 32px;
   }
+
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-steps,
+  .about-values {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-section h2,
+  .about-cta h2 {
+    font-size: 18px;
+  }
+
+  .auth-card {
+    padding: 20px 16px;
+  }
+
+  .form-field {
+    font-size: 12px;
+  }
+
+  .form-field input {
+    min-height: 44px;
+    font-size: 16px; /* stops iOS zooming into the field */
+  }
+
+  .auth-submit {
+    min-height: 46px;
+  }
+
+  .auth-description,
+  .auth-switch,
+  .demo-notice,
+  .auth-back {
+    font-size: 12px;
+  }
+
+  /* --- footer --- */
+  .app-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .footer-links {
+    gap: 10px 18px;
+    font-size: 13px;
+  }
+
+  .footer-copy {
+    margin: 0;
+    font-size: 12px;
+  }
+}
+
+/* ---- Large phones: tools in two columns so the panel is shorter ---------- */
+
+@media (min-width: 480px) and (max-width: 680px) {
+  .canvas-side-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "head   head"
+      "tools  tools"
+      "ref    opts"
+      "name   opts"
+      "acts   acts"
+      "submit submit";
+    align-items: start;
+  }
+
+  .sidebar-heading { grid-area: head; }
+  .tool-toggle { grid-area: tools; }
+  .reference-image,
+  .challenge-target { grid-area: ref; }
+  .fruit-name-label { grid-area: name; margin-top: 0; }
+  .canvas-options { grid-area: opts; }
+  .canvas-actions { grid-area: acts; }
+  .submit-panel { grid-area: submit; }
+
+  .fruit-picker-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .fruit-grid,
+  .template-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---- Very small phones (<= 360px) --------------------------------------- */
+
+@media (max-width: 360px) {
+  .brand-panel h1 {
+    font-size: 18px;
+  }
+
+  .brand-panel p {
+    font-size: 13px;
+  }
+
+  .nav-tile {
+    width: 52px;
+  }
+
+  .nav-tile-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav-tile-label {
+    font-size: 10px;
+  }
+
+  .header-links a {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  .profile-name {
+    display: none;
+  }
+
+  .fruit-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .color-swatch {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* ---- Touch devices: comfortable tap targets ------------------------------ */
+
+@media (pointer: coarse) {
+  .nav-tile,
+  .tool-button,
+  .color-swatch,
+  .canvas-actions button,
+  .mode-option,
+  .fruit-choice,
+  .dropdown-option {
+    touch-action: manipulation;
+  }
+
+  .color-swatch {
+    min-width: 28px;
+    min-height: 28px;
+  }
+}
+
+/* ---- Small extras: toast + dropdown animation ----------------------------- */
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.dropdown-menu {
+  animation: popIn 140ms ease both;
+  transform-origin: top;
+}
+
+.canvas-toast {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 3;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #263238;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: toastIn 180ms ease both;
+}
+
+/* ---- Phones held sideways (short, wide screens) ------------------------- */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto auto;
+    grid-template-areas:
+      "mode brand links profile"
+      "nav  brand links profile";
+    align-items: center;
+    gap: 6px 12px;
+    padding: 6px 10px;
+  }
+
+  .brand-panel {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .brand-panel h1 {
+    font-size: 20px;
+  }
+
+  .brand-panel p {
+    font-size: 14px;
+  }
+
+  .mode-wrap {
+    max-width: none;
+  }
+
+  .mode-trigger {
+    min-height: 36px;
+  }
+
+  .nav-tile-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .quick-nav {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .header-links {
+    flex-direction: column;
+  }
+
+  .profile-button {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .profile-name {
+    display: block;
+    padding: 5px 8px;
+  }
+
+  /* canvas beside tools again, using the full screen height */
+  .sketch-layout {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 230px;
+  }
+
+  .sketch-layout > .setup-panel {
+    order: 0;
+    max-height: 340px;
+    overflow: auto;
+  }
+
+  .canvas-placeholder {
+    min-height: 300px;
+  }
+
+  .drawing-card {
+    height: max(320px, calc(100vh - 150px));
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) 230px;
+  }
+
+  .canvas-area {
+    height: auto;
+    max-height: none;
+  }
+
+  .canvas-side-panel {
+    display: flex;
+    overflow-y: auto;
+  }
+
+  .reference-image,
+  .challenge-target {
+    height: auto;
+    min-height: 110px;
+    flex: none;
+  }
+
+  .fruit-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-footer {
+    flex-direction: row;
+  }
+}
+
+/* ==========================================================================
+   v2 — smaller mode button, phone tab bar, interactivity
+   ========================================================================== */
+
+.app-shell {
+  max-width: 1680px;
+  margin-inline: auto;
+  overflow-x: clip; /* clip (not hidden) so position: sticky keeps working */
+}
+
+/* ---- Smaller "Selected Mode" button ------------------------------------ */
+.mode-wrap {
+  width: auto;
+  max-width: 100%;
+  justify-self: start;
+}
+
+.mode-trigger {
+  width: auto;
+  min-width: 148px;
+  max-width: 230px;
+  min-height: 30px;
+  gap: 8px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 8px;
+  transition: background 140ms ease, transform 120ms ease;
+}
+
+.mode-trigger:hover {
+  background: #c4a8b5;
+}
+
+.mode-trigger > svg:first-child {
+  width: 20px;
+  height: 16px;
+}
+
+.mode-trigger > span {
+  font-size: 11px;
+}
+
+.chevron {
+  width: 10px;
+  height: 10px;
+}
+
+/* ---- Brush preview, save button ---------------------------------------- */
+.control-label {
+  align-items: center;
+}
+
+.brush-preview-box {
+  display: grid;
+  width: 38px;
+  height: 30px;
+  place-items: center;
+  margin: 0 auto;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.brush-preview {
+  display: block;
+  border-radius: 50%;
+  transition: width 120ms ease, height 120ms ease, background 120ms ease;
+}
+
+.save-button {
+  background: #e8f1ff !important;
+}
+
+/* ---- Confetti ----------------------------------------------------------- */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -40px;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--drift, 0), 110vh) rotate(540deg); opacity: 0; }
+}
+
+/* ---- Motion & micro-interactions --------------------------------------- */
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-9deg) scale(1.1); }
+  75% { transform: rotate(9deg) scale(1.1); }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(85, 72, 165, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(85, 72, 165, 0); }
+}
+
+@keyframes pop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.page-content {
+  animation: pageIn 320ms ease both;
+}
+
+.canvas-empty-hint p {
+  animation: pulseSoft 2.4s ease-in-out infinite;
+}
+
+.start-drawing-button {
+  animation: glow 2.2s ease-in-out infinite;
+}
+
+.submit-button:disabled {
+  animation: pop 380ms ease;
+}
+
+.fruit-choice,
+.mode-option,
+.tool-button,
+.color-swatch,
+.template-card,
+.canvas-actions button {
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.fruit-choice-image svg,
+.template-illustration svg,
+.mode-option-arrow {
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.color-swatch.is-selected {
+  transform: scale(1.18);
+}
+
+button:not(:disabled):active,
+.button:active,
+.text-link:active,
+.header-links a:active,
+.template-card:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) {
+  .fruit-choice:hover {
+    transform: translateY(-3px);
+  }
+
+  .fruit-choice:hover .fruit-choice-image svg,
+  .template-card:hover .template-illustration svg {
+    transform: scale(1.18) rotate(-6deg);
+  }
+
+  .mode-option:hover {
+    transform: translateX(3px);
+  }
+
+  .mode-option:hover .mode-option-arrow {
+    transform: translateX(4px);
+  }
+
+  .mode-option:hover .mode-option-emoji {
+    animation: wiggle 500ms ease;
+  }
+
+  .fruit-card:hover .fruit-illustration svg {
+    animation: wiggle 600ms ease;
+  }
+
+  .template-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+  }
+
+  .color-swatch:hover {
+    transform: scale(1.2);
+  }
+
+  .tool-button:hover {
+    background: #aeabe0;
+  }
+
+  .canvas-actions button:hover:not(:disabled) {
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+
+  .avatar {
+    transition: transform 150ms ease;
+  }
+
+  .profile-button:hover .avatar {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- Phones (portrait / not short): proper app layout -------------------- */
+@media (max-width: 680px) and (min-height: 521px) {
+  /* compact top bar: brand, then mode · about · contact · profile */
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "brand brand brand"
+      "mode  links profile"
+      "nav   nav   nav";
+    gap: 8px;
+  }
+
+  .quick-nav {
+    grid-area: nav;
+    justify-content: space-around;
+  }
+
+  .mode-wrap { grid-area: mode; }
+  .header-links { grid-area: links; flex-direction: row; gap: 6px; }
+  .profile-wrap { grid-area: profile; }
+
+  .mode-trigger {
+    min-height: 38px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .mode-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .header-links a {
+    width: 38px;
+    height: 38px;
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .header-links a svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .link-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .avatar { width: 38px; height: 38px; }
+  .avatar svg { width: 28px; height: 28px; }
+  .profile-name { padding: 7px 8px; }
+
+  .nav-tile {
+    width: 33%;
+    max-width: 110px;
+  }
+
+  .nav-tile-label br {
+    display: block;
+  }
+
+  /* drawing: canvas stays pinned while you scroll to the tools */
+  .drawing-card .canvas-area {
+    position: sticky;
+    top: 6px;
+    z-index: 5;
+    height: clamp(250px, 42vh, 420px);
+    height: clamp(250px, 42dvh, 420px);
+  }
+
+  /* tools nearest the canvas first */
+  .sidebar-heading { order: 0; }
+  .tool-toggle { order: 1; }
+  .canvas-options { order: 2; }
+  .canvas-actions { order: 3; }
+  .reference-image,
+  .challenge-target { order: 4; }
+  .fruit-name-label { order: 5; }
+  .submit-panel { order: 6; }
+}
+
+@media (min-width: 480px) and (max-width: 680px) and (min-height: 521px) {
+  .canvas-side-panel {
+    grid-template-areas:
+      "head head"
+      "tools tools"
+      "opts ref"
+      "opts name"
+      "acts acts"
+      "submit submit";
+  }
+}
+
+@media (max-width: 400px) and (min-height: 521px) {
+  .profile-name { display: none; }
+  .brand-panel h1 { font-size: 18px; }
 }

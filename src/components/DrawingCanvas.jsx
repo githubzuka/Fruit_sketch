@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { PencilIcon, EraserIcon, BrushIcon, TrashIcon, UndoIcon, PaletteIcon } from "./Icons";
+import { PencilIcon, EraserIcon, BrushIcon, TrashIcon, UndoIcon, DownloadIcon } from "./Icons";
 
 const COLORS = ["#263238", "#f06b55", "#f1b643", "#4e9a72", "#5b70d6", "#a267b5"];
 
@@ -51,6 +51,17 @@ export default function DrawingCanvas({
   const [color, setColor] = useState(COLORS[0]);
   const [brushSize, setBrushSize] = useState(6);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  const [toast, setToast] = useState("");
+  const toastTimer = useRef(null);
+
+  const showToast = (message) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 1800);
+  };
+
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -123,18 +134,68 @@ export default function DrawingCanvas({
   };
 
   const undo = () => {
+    if (!strokesRef.current.length) return;
+    showToast("Undid last stroke");
     strokesRef.current = strokesRef.current.slice(0, -1);
     setStrokes(strokesRef.current);
     onStrokeCountChange(strokesRef.current.length);
   };
 
   const clear = () => {
+    if (!strokesRef.current.length) return;
+    showToast("Canvas cleared");
     strokesRef.current = [];
     setStrokes([]);
     onStrokeCountChange(0);
     activeStrokeRef.current = null;
     setActiveStroke(null);
   };
+
+  const savePng = () => {
+    const source = canvasRef.current;
+    if (!source) return;
+    const out = document.createElement("canvas");
+    out.width = source.width;
+    out.height = source.height;
+    const context = out.getContext("2d");
+    context.fillStyle = "#fff3f1";
+    context.fillRect(0, 0, out.width, out.height);
+    context.drawImage(source, 0, 0);
+    out.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${fruit.name.toLowerCase()}-sketch.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 1800);
+    }, "image/png");
+  };
+
+  const previewSize = Math.min(26, brushSize * (tool === "brush" ? 1.6 : 1));
+
+  // Keyboard shortcuts: Ctrl/Cmd+Z undo, P pencil, E eraser, B brush
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.target.tagName === "INPUT") return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        undo();
+        return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === "p") setTool("pen");
+      if (key === "e") setTool("eraser");
+      if (key === "b") setTool("brush");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   return (
     <section className="drawing-card" aria-label={title}>
@@ -148,6 +209,7 @@ export default function DrawingCanvas({
           onPointerUp={finishStroke}
           onPointerCancel={finishStroke}
         />
+        {toast && <div className="canvas-toast" role="status">{toast}</div>}
         {!strokes.length && !activeStroke && (
           <div className="canvas-empty-hint" aria-hidden="true">
             <p>Draw your {fruit.name} here!</p>
@@ -169,7 +231,7 @@ export default function DrawingCanvas({
               onClick={() => setTool(item)}
               aria-pressed={tool === item}
               aria-label={item === "pen" ? "Pencil" : item === "eraser" ? "Eraser" : "Brush"}
-              title={item === "pen" ? "Pencil" : item === "eraser" ? "Eraser" : "Brush"}
+              title={item === "pen" ? "Pencil (P)" : item === "eraser" ? "Eraser (E)" : "Brush (B)"}
             >
               <ToolIcon tool={item} />
             </button>
@@ -211,7 +273,16 @@ export default function DrawingCanvas({
             </div>
           </div>
           <label className="size-control" htmlFor="brush-size">
-            <span className="control-label">Brush size <strong>{brushSize}</strong></span>
+            <span className="control-label">
+              <span>Brush size</span>
+              <span className="brush-preview-box" aria-hidden="true">
+                <span
+                  className="brush-preview"
+                  style={{ width: previewSize, height: previewSize, background: tool === "eraser" ? "#d6d6d6" : color }}
+                />
+              </span>
+              <strong>{brushSize}</strong>
+            </span>
             <input
               id="brush-size"
               type="range"
@@ -226,6 +297,9 @@ export default function DrawingCanvas({
         <div className="canvas-actions">
           <button type="button" onClick={undo} disabled={!strokes.length}><UndoIcon /> Undo</button>
           <button type="button" onClick={clear} disabled={!strokes.length}><TrashIcon /> Clear</button>
+          <button type="button" className="save-button" onClick={savePng} disabled={!strokes.length}>
+            <DownloadIcon /> {saved ? "Saved ✓" : "Save"}
+          </button>
         </div>
         {children}
       </aside>
