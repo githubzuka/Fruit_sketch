@@ -1,0 +1,85 @@
+// Talks to the Flask image-upload backend (Cloudinary + MongoDB).
+const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:5000";
+
+// Session cookies so /auth/me and admin routes work.
+const FETCH_OPTS = { credentials: "include" };
+
+async function handle(res) {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+export async function fetchObjects() {
+  return handle(await fetch(`${API_BASE}/objects`, FETCH_OPTS));
+}
+
+export async function fetchContributors() {
+  return handle(await fetch(`${API_BASE}/contributors`, FETCH_OPTS));
+}
+
+export async function createObject(name, referenceFile) {
+  const body = new FormData();
+  body.append("name", name);
+  if (referenceFile) body.append("reference", referenceFile);
+  return handle(await fetch(`${API_BASE}/objects`, { method: "POST", credentials: "include", body }));
+}
+
+export async function submitDrawing({ object, blob }) {
+  const body = new FormData();
+  body.append("object", object);
+  body.append("image", blob, `${object}-sketch.png`);
+  return handle(await fetch(`${API_BASE}/drawings`, { method: "POST", credentials: "include", body }));
+}
+
+export async function signUp({ name, email, password, role = "user" }) {
+  return handle(await fetch(`${API_BASE}/auth/signup`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password, role }),
+  }));
+}
+
+export async function logIn({ email, password }) {
+  return handle(await fetch(`${API_BASE}/auth/login`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  }));
+}
+
+export async function logOut() {
+  return handle(await fetch(`${API_BASE}/auth/logout`, { method: "POST", credentials: "include" }));
+}
+
+export async function fetchMe() {
+  const res = await fetch(`${API_BASE}/auth/me`, FETCH_OPTS);
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  return res.json();
+}
+export const getMe = fetchMe;
+
+export async function fetchAdminOverview() {
+  return handle(await fetch(`${API_BASE}/admin/overview`, FETCH_OPTS));
+}
+
+export async function featureContributor(name, featured) {
+  return handle(await fetch(`${API_BASE}/admin/feature-contributor`, {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, featured }),
+  }));
+}
+
+export async function featureImage(id, featured) {
+  return handle(await fetch(`${API_BASE}/admin/feature-image`, {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, featured }),
+  }));
+}
+
+export const IMAGES_PER_DATASET = 5;
+export const DATASETS_FOR_TOP_CONTRIBUTOR = 3;

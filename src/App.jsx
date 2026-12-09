@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -9,9 +9,14 @@ import NewDesignPage from "./pages/NewDesignPage";
 import ParentDashboardPage from "./pages/ParentDashboardPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
+import ContributePage from "./pages/ContributePage";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
+import { setSignedInUser, clearSignedInUser, getSignedInUser } from "./data/contributions";
+import { logOut, fetchMe } from "./data/api";
 
 const NAV_ROUTES = {
-  "new-drawing": "/",
+  home: "/",
+  "new-drawing": "/",  
   "fruit-list": "/fruits",
   "new-design": "/design",
 };
@@ -21,13 +26,52 @@ export default function App() {
   const { pathname } = useLocation();
   const [mode, setMode] = useState(null);
   const [workflowKey, setWorkflowKey] = useState(0);
-  const [child, setChild] = useState("User-00");
+  const cached = getSignedInUser();
+  const [child, setChild] = useState(cached?.name ?? "Guest");
+  const [isAdmin, setIsAdmin] = useState(cached?.role === "admin");
   const activeNav = Object.keys(NAV_ROUTES).find((id) => NAV_ROUTES[id] === pathname) ?? null;
   const isAuthPage = pathname === "/login" || pathname === "/signup";
+
+  // Re-check the server session on load (cookie may still be valid even
+  // after a refresh, or may have expired while localStorage stayed stale).
+  useEffect(() => {
+    let alive = true;
+    fetchMe()
+      .then((me) => {
+        if (!alive) return;
+        if (me.signedIn) {
+          setSignedInUser(me);
+          setChild(me.name);
+          setIsAdmin(me.role === "admin");
+        } else {
+          clearSignedInUser();
+          setIsAdmin(false);
+        }
+      })
+      .catch(() => { });
+    return () => { alive = false; };
+  }, []);
+
+  const handleAuthSuccess = (user) => {
+    setSignedInUser(user);
+    setChild(user.name);
+    setIsAdmin(user.role === "admin");
+    if (user.role === "admin") navigate("/admin");
+    else if (user.role === "parent") navigate("/parent");
+    else navigate("/contribute");
+  };
+
   const handleModeChange = (nextMode) => {
     setMode(nextMode);
     setWorkflowKey((key) => key + 1);
     navigate("/", { state: null });
+  };
+
+  const handleLogout = () => {
+    logOut().catch(() => { });
+    clearSignedInUser();
+    setIsAdmin(false);
+    navigate("/login");
   };
 
   return (
@@ -39,10 +83,13 @@ export default function App() {
           activeNav={activeNav}
           onNavigate={(id) => navigate(NAV_ROUTES[id])}
           childName={child}
-          childList={["User-00", "User-01"]}
+          childList={[]}
           onSwitchChild={setChild}
           onParentDashboard={() => navigate("/parent")}
-          onLogout={() => navigate("/login")}
+          onContribute={() => navigate("/contribute")}
+          onAdminDashboard={isAdmin ? () => navigate("/admin") : null}
+          userEmail={cached?.email ?? null}
+          onLogout={handleLogout}
         />
       )}
 
@@ -55,9 +102,11 @@ export default function App() {
         <Route path="/design" element={<NewDesignPage />} />
         <Route path="/parent" element={<ParentDashboardPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/contribute" element={<ContributePage />} />
+        <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/login" element={<AuthPage mode="login" />} />
-        <Route path="/signup" element={<AuthPage mode="signup" />} />
+        <Route path="/login" element={<AuthPage mode="login" onAuthSuccess={handleAuthSuccess} />} />
+        <Route path="/signup" element={<AuthPage mode="signup" onAuthSuccess={handleAuthSuccess} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 

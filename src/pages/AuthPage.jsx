@@ -1,34 +1,79 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { signUp, logIn } from "../data/api";
+import { PencilIcon } from "../components/Icons";
 
-export default function AuthPage({ mode = "login" }) {
-  const navigate = useNavigate();
+const ROLES = [
+  { id: "user", label: "Artist", emoji: "🎨", hint: "I want to draw & contribute" },
+  { id: "parent", label: "Parent", emoji: "👨‍👩‍👧", hint: "I want to follow my kid" },
+];
+
+export default function AuthPage({ mode = "login", onAuthSuccess }) {
   const isSignup = mode === "signup";
+  const [role, setRole] = useState("user");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setError("");
     const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("name") || "").trim();
+    const email = String(formData.get("email") || "").trim().toLowerCase();
+    const password = String(formData.get("password") || "");
+
     if (isSignup && formData.get("password") !== formData.get("confirmPassword")) {
-      setError("Those passwords don’t match. Please try again.");
+      setError("Those passwords don't match. Please try again.");
       return;
     }
-    navigate("/");
+
+    setBusy(true);
+    try {
+      const user = isSignup
+        ? await signUp({ name, email, password, role })
+        : await logIn({ email, password });
+      if (onAuthSuccess) onAuthSuccess(user);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <main className="auth-page">
       <Link to="/" className="brand auth-brand" aria-label="FruitSketch home">
-        <span className="brand-mark" aria-hidden="true">f</span>
-        <span className="brand-name">fruit<span>sketch</span></span>
+        <span className="brand-mark" aria-hidden="true"><PencilIcon /></span>
+        <span className="brand-name">Fruit<span>Sketch</span></span>
       </Link>
       <section className="auth-card">
-        <div className="auth-icon" aria-hidden="true">{isSignup ? "✦" : "✎"}</div>
+        <div className="auth-icon" aria-hidden="true">{isSignup ? "🎉" : "👋"}</div>
         <p className="eyebrow">{isSignup ? "JOIN THE CREATIVE CLUB" : "WELCOME BACK"}</p>
         <h1>{isSignup ? "Create your account" : "Sign in to FruitSketch"}</h1>
         <p className="auth-description">
           {isSignup ? "Save your spot and make something wonderful." : "Your next great idea is just a sketch away."}
         </p>
+
+        {isSignup ? (
+          <div className="role-picker" role="radiogroup" aria-label="Account type">
+            {ROLES.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                role="radio"
+                aria-checked={role === item.id}
+                className={`role-option ${role === item.id ? "is-selected" : ""}`}
+                onClick={() => setRole(item.id)}
+              >
+                <span className="role-emoji" aria-hidden="true">{item.emoji}</span>
+                <span className="role-copy">
+                  <strong>{item.label}</strong>
+                  <small>{item.hint}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           {isSignup && (
@@ -52,8 +97,8 @@ export default function AuthPage({ mode = "login" }) {
             </label>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button type="submit" className="button button-primary auth-submit">
-            {isSignup ? "Create account" : "Sign in"} <span aria-hidden="true">→</span>
+          <button type="submit" className="button button-primary auth-submit" disabled={busy}>
+            {busy ? "Please wait…" : isSignup ? (role === "parent" ? "Create parent account 👨‍👩‍👧" : "Create account 🎨") : "Sign in"} <span aria-hidden="true">→</span>
           </button>
         </form>
 
@@ -61,7 +106,9 @@ export default function AuthPage({ mode = "login" }) {
           {isSignup ? "Already have an account?" : "New to FruitSketch?"}{" "}
           <Link to={isSignup ? "/login" : "/signup"}>{isSignup ? "Sign in" : "Create an account"}</Link>
         </p>
-        <p className="demo-notice">Demo flow only — connect an authentication service to enable real accounts.</p>
+        <p className="demo-notice">
+          One account per email — duplicates are blocked automatically. Passwords are hashed, never saved as plain text.
+        </p>
       </section>
       <Link to="/" className="auth-back">← Back to drawing</Link>
     </main>

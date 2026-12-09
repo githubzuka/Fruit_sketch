@@ -28,6 +28,16 @@ export function BrushIcon(props) {
   );
 }
 
+export function HouseIcon(props) {
+  return (
+    <svg {...P} {...props}>
+      <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6a.5.5 0 0 0 .708.708L8 2.207l5.646 5.647a.5.5 0 0 0 .708-.708z" />
+      <path fillRule="evenodd" d="M12.5 3a.5.5 0 0 1 .5.5v5.263l1.456 1.458a.5.5 0 1 1-.708.708L8 5.207 2.252 10.93a.5.5 0 0 1-.708-.708L7.5 4.514V3.5a.5.5 0 0 1 1 0" />
+      <path fillRule="evenodd" d="M3 12.5v-5l-1 .5V14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8l-1-.5v5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5" />
+    </svg>
+  );
+}
+
 export function PaletteIcon(props) {
   return (
     <svg {...P} {...props}>

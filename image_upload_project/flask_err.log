@@ -1,0 +1,610 @@
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 657-269-542
+127.0.0.1 - - [09/Dec/2026 17:24:34] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:25:32] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:25:32] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:25:36] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:25:36] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:26:30] "POST /auth/signup HTTP/1.1" 201 -
+127.0.0.1 - - [09/Dec/2026 17:26:30] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:26:30] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:26:30] "POST /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:26:30] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 17:26:30] "POST /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:26:30] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:26:30] "GET /admin/overview HTTP/1.1" 403 -
+127.0.0.1 - - [09/Dec/2026 17:26:30] "POST /drawings HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 17:27:18] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:18] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:18] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:18] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:19] "OPTIONS /auth/signup HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:19] "POST /auth/signup HTTP/1.1" 201 -
+127.0.0.1 - - [09/Dec/2026 17:27:19] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:19] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:19] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:19] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:19] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:27:19] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:49] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:49] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:50] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:50] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:50] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:50] "POST /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:51] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:51] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:58] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:58] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:58] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:28:58] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:00] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:00] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:00] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:00] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:00] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:00] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:00] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:01] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:02] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:29:02] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:30:12] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:30:12] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:30] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:30] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:30] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:30] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:30] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:30] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:35] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:35] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 17:36:44] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:44] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 17:36:58] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:36:58] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 17:37:11] "OPTIONS /auth/signup HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:37:11] "POST /auth/signup HTTP/1.1" 201 -
+127.0.0.1 - - [09/Dec/2026 17:37:11] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:37:11] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:37:11] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:37:11] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:37:11] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:37:11] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:48:48] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:48:48] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 17:48:51] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 17:50:35] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:55:53] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:56:24] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 17:56:24] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:00:41] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:01:52] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:01:52] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:01:52] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:01:52] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:01:52] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:01:52] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:07] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:07] "POST /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:07] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:07] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:07] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:07] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:08] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:08] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:02:24] "POST /objects HTTP/1.1" 409 -
+127.0.0.1 - - [09/Dec/2026 18:02:31] "POST /objects HTTP/1.1" 500 -
+Traceback (most recent call last):
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\admin\Desktop\set\image_upload_project\app.py", line 255, in add_object
+    return jsonify({"message": "Object added", "id": str(saved.inserted_id), **doc}), 201
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\__init__.py", line 170, in jsonify
+    return current_app.json.response(*args, **kwargs)  # type: ignore[return-value]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 214, in response
+    f"{self.dumps(obj, **dump_args)}\n", mimetype=self.mimetype
+       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 179, in dumps
+    return json.dumps(obj, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "C:\Python314\Lib\json\encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "C:\Python314\Lib\json\encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 121, in _default
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+TypeError: Object of type ObjectId is not JSON serializable
+when serializing dict item '_id'
+127.0.0.1 - - [09/Dec/2026 18:03:02] "POST /drawings HTTP/1.1" 201 -
+127.0.0.1 - - [09/Dec/2026 18:03:48] "POST /drawings HTTP/1.1" 201 -
+127.0.0.1 - - [09/Dec/2026 18:04:25] "POST /drawings HTTP/1.1" 201 -
+127.0.0.1 - - [09/Dec/2026 18:04:58] "POST /drawings HTTP/1.1" 201 -
+127.0.0.1 - - [09/Dec/2026 18:05:03] "POST /drawings HTTP/1.1" 201 -
+127.0.0.1 - - [09/Dec/2026 18:05:17] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:08:41] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:11:22] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:11:22] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:12:22] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:12:22] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:12:55] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:12:57] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:12:57] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:13:59] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:13:59] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:03] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:03] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:03] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:03] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:03] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:04] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:50] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:50] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:50] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:50] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:50] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:50] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:50] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:14:51] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:15:33] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:15:34] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:15:35] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:15:35] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:15:35] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:15:35] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:15:35] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:15:35] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:03] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:03] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:03] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:08] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:08] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:08] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:08] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:08] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:08] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:08] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:08] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:16] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:16] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:16] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:16] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:17] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:17] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:20] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:20] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:20] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:20] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:20] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:20] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:20] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:20] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:37] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:40] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:41] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:41] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:41] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:41] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:17:41] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:18:10] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:18:52] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:18:52] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:18:57] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:18:57] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:18:57] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:18:57] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:18:57] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:18:57] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:20:25] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:20:25] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:20:25] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:20:26] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:20:26] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:20:26] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:20:26] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:20:26] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:21:56] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:21:56] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:15] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:15] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:15] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:15] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:15] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:15] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:15] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:15] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:54] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:22:54] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:23] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:23] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:24] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:24] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:24] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:24] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:28] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:28] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:28] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:28] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:28] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:28] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:29] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:29] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:37] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:37] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 18:24:49] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:49] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 18:24:55] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:55] "POST /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:56] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:56] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:56] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:56] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:56] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:24:56] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 18:25:13] "POST /objects HTTP/1.1" 500 -
+Traceback (most recent call last):
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\admin\Desktop\set\image_upload_project\app.py", line 255, in add_object
+    return jsonify({"message": "Object added", "id": str(saved.inserted_id), **doc}), 201
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\__init__.py", line 170, in jsonify
+    return current_app.json.response(*args, **kwargs)  # type: ignore[return-value]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 214, in response
+    f"{self.dumps(obj, **dump_args)}\n", mimetype=self.mimetype
+       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 179, in dumps
+    return json.dumps(obj, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "C:\Python314\Lib\json\encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "C:\Python314\Lib\json\encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 121, in _default
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+TypeError: Object of type ObjectId is not JSON serializable
+when serializing dict item '_id'
+127.0.0.1 - - [09/Dec/2026 18:25:16] "POST /objects HTTP/1.1" 409 -
+127.0.0.1 - - [09/Dec/2026 18:25:29] "POST /objects HTTP/1.1" 500 -
+Traceback (most recent call last):
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\admin\Desktop\set\image_upload_project\app.py", line 255, in add_object
+    return jsonify({"message": "Object added", "id": str(saved.inserted_id), **doc}), 201
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\__init__.py", line 170, in jsonify
+    return current_app.json.response(*args, **kwargs)  # type: ignore[return-value]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 214, in response
+    f"{self.dumps(obj, **dump_args)}\n", mimetype=self.mimetype
+       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 179, in dumps
+    return json.dumps(obj, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "C:\Python314\Lib\json\encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "C:\Python314\Lib\json\encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 121, in _default
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+TypeError: Object of type ObjectId is not JSON serializable
+when serializing dict item '_id'
+127.0.0.1 - - [09/Dec/2026 18:25:31] "POST /objects HTTP/1.1" 409 -
+127.0.0.1 - - [09/Dec/2026 18:25:47] "POST /objects HTTP/1.1" 500 -
+Traceback (most recent call last):
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\admin\Desktop\set\image_upload_project\app.py", line 255, in add_object
+    return jsonify({"message": "Object added", "id": str(saved.inserted_id), **doc}), 201
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\__init__.py", line 170, in jsonify
+    return current_app.json.response(*args, **kwargs)  # type: ignore[return-value]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 214, in response
+    f"{self.dumps(obj, **dump_args)}\n", mimetype=self.mimetype
+       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 179, in dumps
+    return json.dumps(obj, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "C:\Python314\Lib\json\encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "C:\Python314\Lib\json\encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 121, in _default
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+TypeError: Object of type ObjectId is not JSON serializable
+when serializing dict item '_id'
+127.0.0.1 - - [09/Dec/2026 20:20:09] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:09] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:09] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:09] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:09] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:09] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:14] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:14] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:14] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:14] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:14] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:14] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:14] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:20:14] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:29:45] "POST /auth/logout HTTP/1.1" 200 -
+ * Detected change in 'C:\\Users\\admin\\Desktop\\set\\image_upload_project\\app.py', reloading
+Exception in thread Thread-1 (serve_forever):
+Traceback (most recent call last):
+  File "C:\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\werkzeug\serving.py", line 823, in serve_forever
+    super().serve_forever(poll_interval=poll_interval)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\socketserver.py", line 235, in serve_forever
+    ready = selector.select(poll_interval)
+  File "C:\Python314\Lib\selectors.py", line 314, in select
+    r, w, _ = self._select(self._readers, self._writers, [], timeout)
+              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\selectors.py", line 305, in _select
+    r, w, x = select.select(r, w, w, timeout)
+              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+OSError: [WinError 10038] An operation was attempted on something that is not a socket
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 657-269-542
+127.0.0.1 - - [09/Dec/2026 20:30:09] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:30:09] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 20:30:25] "GET /admin/overview HTTP/1.1" 403 -
+127.0.0.1 - - [09/Dec/2026 20:30:25] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:30:25] "GET /admin/overview HTTP/1.1" 403 -
+127.0.0.1 - - [09/Dec/2026 20:30:25] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:30:57] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:30:58] "POST /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:30:59] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:00] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:33] "OPTIONS /admin/feature-contributor HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:33] "POST /admin/feature-contributor HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:34] "POST /admin/feature-contributor HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:41] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:41] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:41] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:42] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:46] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:46] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:54] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:31:54] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:32:28] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:34:02] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:34:03] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:35:49] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:35:49] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:43:38] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:51:28] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:51:28] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:51:58] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:51:58] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:53:12] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:53:12] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:59:17] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:59:17] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:59:35] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:59:35] "GET /admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:59:38] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:59:46] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:59:50] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 20:59:50] "POST /auth/login HTTP/1.1" 401 -
+127.0.0.1 - - [09/Dec/2026 21:00:02] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:00:02] "POST /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:00:02] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:00:02] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:00:02] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:00:02] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:00:03] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:00:03] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:00:16] "POST /objects HTTP/1.1" 500 -
+Traceback (most recent call last):
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask_cors\extension.py", line 206, in wrapped_function
+    return cors_after_request(app_any.make_response(f(*args, **kwargs)))
+                                                    ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\admin\Desktop\set\image_upload_project\app.py", line 262, in add_object
+    return jsonify({"message": "Object added", "id": str(saved.inserted_id), **doc}), 201
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\__init__.py", line 170, in jsonify
+    return current_app.json.response(*args, **kwargs)  # type: ignore[return-value]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 214, in response
+    f"{self.dumps(obj, **dump_args)}\n", mimetype=self.mimetype
+       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 179, in dumps
+    return json.dumps(obj, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\__init__.py", line 242, in dumps
+    **kw).encode(obj)
+          ~~~~~~^^^^^
+  File "C:\Python314\Lib\json\encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "C:\Python314\Lib\json\encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\flask\json\provider.py", line 121, in _default
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+TypeError: Object of type ObjectId is not JSON serializable
+when serializing dict item '_id'
+127.0.0.1 - - [09/Dec/2026 21:00:49] "POST /drawings HTTP/1.1" 201 -
+ * Detected change in 'C:\\Users\\admin\\Desktop\\set\\image_upload_project\\app.py', reloading
+Exception in thread Thread-1 (serve_forever):
+Traceback (most recent call last):
+  File "C:\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python314\Lib\threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\admin\AppData\Roaming\Python\Python314\site-packages\werkzeug\serving.py", line 823, in serve_forever
+    super().serve_forever(poll_interval=poll_interval)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\socketserver.py", line 235, in serve_forever
+    ready = selector.select(poll_interval)
+  File "C:\Python314\Lib\selectors.py", line 314, in select
+    r, w, _ = self._select(self._readers, self._writers, [], timeout)
+              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\selectors.py", line 305, in _select
+    r, w, x = select.select(r, w, w, timeout)
+              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+OSError: [WinError 10038] An operation was attempted on something that is not a socket
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 657-269-542
+127.0.0.1 - - [09/Dec/2026 21:13:25] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:13:26] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:13:29] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:13:36] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:14:17] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:14:18] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:14:34] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:14:49] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:14:49] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:14:50] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:14:50] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:14:51] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:14:51] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:16:47] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:16:47] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:16:47] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:16:47] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:16:47] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:16:47] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:16:47] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:16:48] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:24] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:24] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:34] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:37] "OPTIONS /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:37] "POST /auth/login HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:37] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:37] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:37] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:37] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:37] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:18:37] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:20:13] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:23:51] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:23:52] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:23:56] "POST /auth/logout HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:27:34] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:27:35] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:28:32] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:28:32] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:28:34] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:28:34] "GET /auth/me HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:28:34] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:28:34] "GET /contributors HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:28:35] "GET /objects HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 21:28:35] "GET /objects HTTP/1.1" 200 -
