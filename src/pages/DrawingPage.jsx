@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import DrawingCanvas from "../components/DrawingCanvas";
 import FruitPicker from "../components/FruitPicker";
@@ -7,6 +7,36 @@ import { DRAWING_MODES, FRUITS } from "../data/fruits";
 
 function randomFruit() {
   return FRUITS[Math.floor(Math.random() * FRUITS.length)];
+}
+
+const CONFETTI = ["🍎", "🍌", "🍇", "🍓", "⭐", "✨", "🍉", "🍐"];
+
+function Confetti() {
+  const pieces = useMemo(
+    () =>
+      Array.from({ length: 30 }, (_, id) => ({
+        id,
+        left: Math.random() * 100,
+        delay: Math.random() * 0.5,
+        duration: 1.5 + Math.random() * 1.3,
+        size: 16 + Math.random() * 16,
+        drift: (Math.random() - 0.5) * 180,
+        emoji: CONFETTI[id % CONFETTI.length],
+      })),
+    [],
+  );
+  return (
+    <div className="confetti" aria-hidden="true">
+      {pieces.map((p) => (
+        <span
+          key={p.id}
+          style={{ left: `${p.left}%`, fontSize: p.size, animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s`, "--drift": `${p.drift}px` }}
+        >
+          {p.emoji}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 function CanvasPlaceholder({ message }) {
@@ -65,6 +95,7 @@ export default function DrawingPage({ mode, onSelectMode }) {
 
   return (
     <main className="page-content sketch-page">
+      {submitted && <Confetti />}
       <div className="sketch-layout">
         {step === "draw" && selectedFruit && modeDetails ? (
           <DrawingCanvas
