@@ -3,6 +3,7 @@ import os
 import re
 import hashlib
 import secrets
+import sys
 from flask import Flask, request, jsonify, render_template, session
 from flask_cors import CORS
 from pymongo import MongoClient
@@ -12,14 +13,29 @@ import cloudinary.uploader
 from datetime import datetime, timezone
 from bson import ObjectId
 
-load_dotenv()
+# Always resolve .env next to this file, regardless of the working directory.
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
+# Fail fast with a helpful message if the required settings are missing.
+_missing = [
+    key for key in ("MONGO_URI", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET")
+    if not os.getenv(key)
+]
+if _missing:
+    sys.exit(
+        "Missing required environment variables: " + ", ".join(_missing)
+        + "\nCopy .env.example to .env and fill in your credentials."
+    )
 
 app = Flask(__name__)
 CORS(app, supports_credentials=True)  # allow the Vite dev server to call this API with cookies
-app.secret_key = os.getenv("FLASK_SECRET_KEY", secrets.token_hex(32))  # for session auth
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)  # for session auth
 
 # Maximum upload size: 5 MB
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+# Session cookie works on http://localhost during development.
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
 
 # Connect Cloudinary
 cloudinary.config(
@@ -30,7 +46,7 @@ cloudinary.config(
 )
 
 # Connect MongoDB
-client = MongoClient(os.getenv("MONGO_URI"))
+client = MongoClient(os.getenv("MONGO_URI"), serverSelectionTimeoutMS=8000)
 db = client["image_database"]
 images_collection = db["images"]
 objects_collection = db["objects"]            # custom contribute objects (ice cream, vegetable, ...)
@@ -56,14 +72,22 @@ EMOJI_KEYWORDS = {
     "heart": "❤️", "balloon": "🎈", "gift": "🎁", "book": "📚", "pencil": "✏️", "ball": "⚽",
     "robot": "🤖", "rocket": "🚀", "kite": "🪁", "drum": "🥁", "guitar": "🎸", "crown": "👑",
     "sparrow": "🐦", "birdhouse": "🏡", "butterfly": "🦋", "bee": "🐝", "snail": "🐌", "turtle": "🐢",
+    "speaker": "🔊", "cheese": "🧀", "watermelon": "🍉", "pear": "🍐", "pineapple": "🍍",
+    "cherry": "🍒", "lemon": "🍋", "peach": "🍑", "coconut": "🥥", "mushroom": "🍄",
+    "mountain": "⛰️", "river": "🏞️", "sea": "🌊", "ocean": "🌊", "lighthouse": "🗼",
+    "bicycle": "🚲", "bike": "🚲", "rocket": "🚀", "umbrella": "☂️", "shoes": "👟",
+    "hat": "🎩", "glasses": "👓", "watch": "⌚", "key": "🔑", "door": "🚪",
+    "window": "🪟", "chair": "🪑", "table": "🪑", "lamp": "💡", "clock": "🕰️",
+    "camera": "📷", "phone": "📱", "computer": "💻", "tv": "📺", "music": "🎵",
 }
 
 
 def auto_emoji_for(name):
     lowered = name.lower()
-    for keyword, emoji_char in EMOJI_KEYWORDS.items():
+    # Longest keyword first so "ice-cream" wins over "ice" and "birdhouse" over "bird".
+    for keyword in sorted(EMOJI_KEYWORDS, key=len, reverse=True):
         if keyword in lowered:
-            return emoji_char
+            return EMOJI_KEYWORDS[keyword]
     return "🎨"
 
 
@@ -477,6 +501,37 @@ def admin_feature_image():
     return jsonify({"message": "Upload featured status updated"})
 
 
+def run_dual_stack(port: int):
+    """Serve on both IPv4 and IPv6 loopback so `localhost` never stalls.
+
+    On Windows, `localhost` resolves to ::1 first. Flask's dev server binds
+    only one family, so every request waits ~2s for the IPv6 attempt to fail
+    before retrying IPv4. Binding :: (with V6ONLY off) covers both at once.
+    """
+    import socket
+
+    try:
+        from werkzeug.serving import BaseWSGIServer, WSGIRequestHandler
+
+        class DualStackServer(BaseWSGIServer):
+            address_family = socket.AF_INET6
+            allow_reuse_address = True
+
+            def server_bind(self):
+                try:
+                    self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+                except (AttributeError, OSError):
+                    pass
+                super().server_bind()
+
+        server = DualStackServer("::", port, app, handler=WSGIRequestHandler)
+        print(f" * FruitSketch API running on http://localhost:{port} (IPv4 + IPv6)")
+        server.serve_forever()
+    except Exception as exc:  # noqa: BLE001 - fall back to the plain server
+        print(f"dual-stack bind failed ({exc}); falling back to 127.0.0.1")
+        app.run(host="127.0.0.1", port=port, debug=False)
+
+
 if __name__ == "__main__":
     if users_collection.find_one({"email": ADMIN_EMAIL}) is None:
         users_collection.insert_one({
@@ -484,4 +539,12 @@ if __name__ == "__main__":
             "role": "admin", "created_at": datetime.now(timezone.utc),
         })
     ensure_default_objects()
-    app.run(debug=True)
+    # debug=True enables the auto-reloader, which double-starts the server on
+    # Windows. Keep it off unless explicitly requested.
+    debug = os.getenv("FLASK_DEBUG", "0") == "1"
+    port = int(os.getenv("FLASK_PORT", "5000"))
+    host = os.getenv("FLASK_HOST", "")
+    if debug or host:
+        app.run(host=host or "127.0.0.1", port=port, debug=debug)
+    else:
+        run_dual_stack(port)

@@ -4,22 +4,118 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f7f6f2" />
-    <meta name="description" content="Draw fruit sketches, contribute drawings to train the dataset, and track top contributors. Free drawing app for kids and beginners." />
-    <meta name="keywords" content="drawing app, fruit sketch, contribute dataset, sketch training, kids drawing" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="FruitSketch — Draw & Learn" />
-    <meta property="og:description" content="Draw, learn, and contribute sketches to the dataset." />
-    <meta property="og:image" content="/logo-hero.svg" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light" />
+
+    <title>FruitSketch — Learn to Draw Fruit Sketches Online for Kids</title>
+    <meta
+      name="description"
+      content="FruitSketch is a free, kid-friendly drawing app. Practice fruit sketches in Training mode, test your memory in Test mode, or contribute drawings to a community dataset. Works on any screen."
+    />
+    <meta
+      name="keywords"
+      content="fruit drawing app, learn to draw fruit, sketching for kids, drawing practice online, fruit sketch dataset, free drawing canvas, kids art app"
+    />
+    <meta name="author" content="FruitSketch" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="canonical" href="https://fruitsketch.app/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/logo.svg" />
-    <title>FruitSketch — Draw, Learn, Contribute</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FruitSketch" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://fruitsketch.app/" />
+    <meta property="og:title" content="FruitSketch — Learn to Draw Fruit Sketches Online for Kids" />
+    <meta
+      property="og:description"
+      content="Practice fruit sketching, test your memory, and contribute drawings to a growing community dataset. Free, safe, and made for young artists."
+    />
+    <meta property="og:image" content="https://fruitsketch.app/og-image.png" />
+    <meta property="og:image:alt" content="FruitSketch — Learn to draw fruit sketches online for kids" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FruitSketch — Learn to Draw Fruit Sketches Online for Kids" />
+    <meta
+      name="twitter:description"
+      content="Practice fruit sketching, test your memory, and contribute drawings to a growing community dataset."
+    />
+    <meta name="twitter:image" content="https://fruitsketch.app/og-image.png" />
+    <meta name="twitter:image:alt" content="FruitSketch — Learn to draw fruit sketches online for kids" />
+
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"WebApplication","name":"FruitSketch","applicationCategory":"DesignApplication","operatingSystem":"Web","description":"Draw fruit sketches and contribute drawings to train the dataset."}
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://fruitsketch.app/#website",
+            "url": "https://fruitsketch.app/",
+            "name": "FruitSketch",
+            "description": "A free, kid-friendly drawing app for practicing fruit sketches.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://fruitsketch.app/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://fruitsketch.app/#organization",
+            "name": "FruitSketch",
+            "url": "https://fruitsketch.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://fruitsketch.app/og-image.png",
+              "width": 1200,
+              "height": 630
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://fruitsketch.app/#webapp",
+            "name": "FruitSketch",
+            "url": "https://fruitsketch.app/",
+            "applicationCategory": "EducationalApplication",
+            "applicationSubCategory": "Drawing",
+            "operatingSystem": "Web (Windows, macOS, Linux, Android, iOS)",
+            "browserRequirements": "Requires JavaScript and a modern browser with HTML5 canvas support.",
+            "isAccessibleForFree": true,
+            "inLanguage": "en",
+            "description": "Draw fruit sketches, practice from memory, and contribute drawings to a community dataset.",
+            "image": "https://fruitsketch.app/og-image.png",
+            "featureList": [
+              "Training mode with reference pictures",
+              "Test mode for drawing from memory",
+              "Surprise mode with a random fruit",
+              "Reusable fruit library",
+              "Community sketch contribution"
+            ],
+            "publisher": { "@id": "https://fruitsketch.app/#organization" }
+          }
+        ]
+      }
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="max-width: 640px; margin: 40px auto; padding: 20px; font-family: Arial, Helvetica, sans-serif">
+        <h1>FruitSketch — Learn to Draw Fruit Sketches</h1>
+        <p>
+          FruitSketch is a free drawing app for kids and beginners. Practice fruit sketches with a
+          reference picture, test your memory, or contribute drawings to a community dataset.
+        </p>
+        <p><strong>Please enable JavaScript in your browser to use the drawing canvas.</strong></p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

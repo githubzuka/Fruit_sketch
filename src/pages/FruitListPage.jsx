@@ -17,7 +17,7 @@ export default function FruitListPage() {
         <div className="page-intro-row">
           <div>
             <h1>Fruit library</h1>
-            <p>Every great sketch starts with something you love.</p>
+            <p>Every great sketch starts with something you love. Pick any fruit below and start drawing.</p>
           </div>
           <label className="search-field">
             <span aria-hidden="true">⌕</span>
@@ -30,7 +30,7 @@ export default function FruitListPage() {
       <section className="fruit-grid" aria-label="Available fruits">
         {fruits.map((fruit) => (
           <article className={`fruit-card tone-${fruit.tone}`} key={fruit.id}>
-            <span className="fruit-illustration">
+            <span className="fruit-illustration" aria-hidden="true">
               <fruit.Art />
             </span>
             <div className="fruit-card-copy">

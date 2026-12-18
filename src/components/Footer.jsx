@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { PencilIcon } from "./Icons";
+import Logo from "./Logo";
 
 export default function Footer() {
   return (
     <footer className="app-footer">
       <div className="footer-brand">
-        <span className="footer-badge" aria-hidden="true"><PencilIcon /></span>
+        <Logo className="footer-mark" />
         <div>
           <strong>Fruit Sketch</strong>
           <p>Draw, learn, and explore — one fruit at a time.</p>

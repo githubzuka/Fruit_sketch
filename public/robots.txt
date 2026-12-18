@@ -1,0 +1,8 @@
+# FruitSketch robots.txt
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /parent
+
+# Sitemap location
+Sitemap: https://fruitsketch.app/sitemap.xml

@@ -265,11 +265,21 @@ export default function ContributePage() {
       )}
 
       {loadError ? (
-        <section className="contribute-signup-gate">
-          <h2>Dataset service offline</h2>
+        <section className="contribute-signup-gate" role="alert">
+          <h2>Backend not connected</h2>
           <p className="contribute-explain">
-            Could not reach the image service ({loadError}). Start the Flask server
-            (<code>python app.py</code> in <code>image_upload_project</code>) and reload.
+            Could not reach the FruitSketch API at <code>http://localhost:5000</code> ({loadError}).
+          </p>
+          <ol className="offline-steps">
+            <li>Open a terminal in <code>image_upload_project</code>.</li>
+            <li>
+              Start the backend: <code>.\venv\Scripts\python.exe app.py</code>
+            </li>
+            <li>Reload this page once it prints <code>Running on http://127.0.0.1:5000</code>.</li>
+          </ol>
+          <p className="contribute-explain">
+            Tip: run <code>start-dev.ps1</code> from the project root to start the backend and
+            frontend together.
           </p>
         </section>
       ) : null}

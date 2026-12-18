@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { PlusIcon, BasketIcon, EaselIcon, PencilIcon, PersonIcon, BrushIcon, InfoIcon, EnvelopeIcon, ChevronDownIcon, HouseIcon } from "./Icons";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { PlusIcon, BasketIcon, EaselIcon, PersonIcon, BrushIcon, InfoIcon, EnvelopeIcon, ChevronDownIcon, HouseIcon, MenuIcon, CloseIcon } from "./Icons";
+import Logo from "./Logo";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Home", icon: <HouseIcon /> },
-  { id: "new-drawing", label: "New Drawing", icon: <PlusIcon /> },
-  { id: "fruit-list", label: "Fruit List", icon: <BasketIcon /> },
-  { id: "new-design", label: "New Design", icon: <EaselIcon /> },
+  { id: "home", to: "/", label: "Home", icon: <HouseIcon /> },
+  { id: "new-drawing", to: "/", label: "New Drawing", icon: <PlusIcon /> },
+  { id: "fruit-list", to: "/fruits", label: "Fruit List", icon: <BasketIcon /> },
+  { id: "new-design", to: "/design", label: "New Design", icon: <EaselIcon /> },
+];
+
+const SECONDARY_LINKS = [
+  { to: "/about", label: "About", icon: <InfoIcon />, className: "about-link" },
+  { to: "/contact", label: "Contact", icon: <EnvelopeIcon />, className: "contact-link" },
+  { to: "/contribute", label: "Contribute", icon: <BrushIcon />, className: "contribute-link" },
 ];
 
 function useDropdown() {
@@ -34,99 +41,155 @@ function useDropdown() {
 
 export default function Header({
   activeNav = "new-drawing",
-  onNavigate = () => {},
+  onNavigate = () => { },
   childName = "Guest",
   userEmail = null,
-  onParentDashboard = () => {},
+  onParentDashboard = () => { },
   onAdminDashboard = null,
-  onLogout = () => {},
+  onLogout = () => { },
 }) {
   const { pathname } = useLocation();
   const profileMenu = useDropdown();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Close the mobile drawer whenever the route changes.
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // Lock body scroll while the mobile drawer is open.
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
+
+  const handleNavClick = (id) => {
+    setMobileOpen(false);
+    onNavigate(id);
+  };
+
+  const closeMenu = () => setMobileOpen(false);
 
   return (
-    <header className="app-header">
+    <header className={`app-header${mobileOpen ? " is-open" : ""}`}>
       <Link to="/" className="brand-panel" aria-label="FruitSketch home">
-        <span className="brand-mark"><PencilIcon /></span>
+        <Logo />
         <span className="brand-text">
-          <h1>Fruit Sketch</h1>
-          <p>Draw &amp; Learn 🍎</p>
+          <span className="brand-title">Fruit Sketch</span>
+          <span className="brand-tagline">Draw &amp; Learn 🍎</span>
         </span>
       </Link>
 
-      <nav className="quick-nav" aria-label="Main navigation">
-        {NAV_ITEMS.map((item) => (
-          <button
-            type="button"
-            key={item.id}
-            className={item.id === activeNav ? "nav-tile is-active" : "nav-tile"}
-            onClick={() => onNavigate(item.id)}
-            aria-current={item.id === activeNav ? "page" : undefined}
-          >
-            <span className="nav-tile-icon">{item.icon}</span>
-            <span className="nav-tile-label">{item.label}</span>
-          </button>
-        ))}
-      </nav>
+      <button
+        type="button"
+        className="mobile-menu-button"
+        aria-label={mobileOpen ? "Close menu" : "Open menu"}
+        aria-expanded={mobileOpen}
+        aria-controls="primary-navigation"
+        onClick={() => setMobileOpen((open) => !open)}
+      >
+        {mobileOpen ? <CloseIcon /> : <MenuIcon />}
+      </button>
 
-      <div className="header-right">
-        <nav className="header-links" aria-label="About, contact and contribute">
-          <Link to="/about" className={`header-link about-link ${pathname === "/about" ? "is-current" : ""}`}><InfoIcon /> About</Link>
-          <Link to="/contact" className={`header-link contact-link ${pathname === "/contact" ? "is-current" : ""}`}><EnvelopeIcon /> Contact</Link>
-          <Link to="/contribute" className={`header-link contribute-link ${pathname === "/contribute" ? "is-current" : ""}`}><BrushIcon /> Contribute</Link>
+      <div id="primary-navigation" className={`header-nav-wrap${mobileOpen ? " is-open" : ""}`}>
+        <nav className="quick-nav" aria-label="Main navigation">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.id}
+              to={item.to}
+              state={item.id === "new-drawing" ? { startNew: true } : undefined}
+              className={item.id === activeNav ? "nav-tile is-active" : "nav-tile"}
+              aria-current={item.id === activeNav ? "page" : undefined}
+              onClick={() => handleNavClick(item.id)}
+            >
+              <span className="nav-tile-icon" aria-hidden="true">{item.icon}</span>
+              <span className="nav-tile-label">{item.label}</span>
+            </Link>
+          ))}
         </nav>
 
-        <div ref={profileMenu.ref} className="dropdown-wrap profile-wrap">
-          <button
-            type="button"
-            className="profile-button"
-            onClick={() => profileMenu.setOpen(!profileMenu.open)}
-            aria-haspopup="menu"
-            aria-expanded={profileMenu.open}
-            aria-label={`Open profile menu for ${childName}`}
-          >
-            <span className="avatar"><PersonIcon /></span>
-            <span className="profile-name">{childName}</span>
-            <span className="chevron-slot"><ChevronDownIcon className={profileMenu.open ? "chevron is-open" : "chevron"} /></span>
-          </button>
-          {profileMenu.open && (
-            <div className="dropdown-menu profile-menu" role="menu">
-              {userEmail && <p className="profile-email" title={userEmail}>{userEmail}</p>}
-              <button
-                type="button"
-                role="menuitem"
-                className="dropdown-option"
-                onClick={() => { onParentDashboard(); profileMenu.setOpen(false); }}
+        <div className="header-right">
+          <nav className="header-links" aria-label="About, contact and contribute">
+            {SECONDARY_LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) =>
+                  `header-link ${link.className}${isActive ? " is-current" : ""}`
+                }
+                onClick={closeMenu}
               >
-                👨‍👩‍👧 Parent dashboard
-              </button>
-              {onAdminDashboard && (
+                <span aria-hidden="true">{link.icon}</span> {link.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div ref={profileMenu.ref} className="dropdown-wrap profile-wrap">
+            <button
+              type="button"
+              className="profile-button"
+              onClick={() => profileMenu.setOpen(!profileMenu.open)}
+              aria-haspopup="menu"
+              aria-expanded={profileMenu.open}
+              aria-label={`Open profile menu for ${childName}`}
+            >
+              <span className="avatar" aria-hidden="true"><PersonIcon /></span>
+              <span className="profile-name">{childName}</span>
+              <span className="chevron-slot" aria-hidden="true"><ChevronDownIcon className={profileMenu.open ? "chevron is-open" : "chevron"} /></span>
+            </button>
+            {profileMenu.open && (
+              <div className="dropdown-menu profile-menu" role="menu">
+                {userEmail && <p className="profile-email" title={userEmail}>{userEmail}</p>}
                 <button
                   type="button"
                   role="menuitem"
                   className="dropdown-option"
-                  onClick={() => { onAdminDashboard(); profileMenu.setOpen(false); }}
+                  onClick={() => { onParentDashboard(); profileMenu.setOpen(false); }}
                 >
-                  🛠️ Admin dashboard
+                  👨‍👩‍👧 Parent dashboard
                 </button>
-              )}
-              {!userEmail && (
-                <Link to="/login" role="menuitem" className="dropdown-option" onClick={() => profileMenu.setOpen(false)}>
-                  Sign in
-                </Link>
-              )}
-              <button
-                type="button"
-                role="menuitem"
-                className="dropdown-option signout-option"
-                onClick={() => { onLogout(); profileMenu.setOpen(false); }}
-              >
-                🚪 Log out
-              </button>
-            </div>
-          )}
+                {onAdminDashboard && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="dropdown-option"
+                    onClick={() => { onAdminDashboard(); profileMenu.setOpen(false); }}
+                  >
+                    🛠️ Admin dashboard
+                  </button>
+                )}
+                {!userEmail && (
+                  <Link to="/login" role="menuitem" className="dropdown-option" onClick={() => profileMenu.setOpen(false)}>
+                    Sign in
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="dropdown-option signout-option"
+                  onClick={() => { onLogout(); profileMenu.setOpen(false); }}
+                >
+                  🚪 Log out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
+
+      {mobileOpen && (
+        <button
+          type="button"
+          className="mobile-nav-backdrop"
+          aria-label="Close menu"
+          tabIndex={-1}
+          onClick={closeMenu}
+        />
+      )}
     </header>
   );
 }

@@ -95,6 +95,7 @@ export default function DrawingPage({ mode, onSelectMode }) {
 
   return (
     <main className="page-content sketch-page">
+      <h1 className="visually-hidden">FruitSketch — Draw Fruit Sketches Online</h1>
       {submitted && <Confetti />}
       <div className="sketch-layout">
         {step === "draw" && selectedFruit && modeDetails ? (

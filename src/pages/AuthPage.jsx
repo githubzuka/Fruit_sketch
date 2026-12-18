@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { signUp, logIn } from "../data/api";
-import { PencilIcon } from "../components/Icons";
+import Logo from "../components/Logo";
 
 const ROLES = [
   { id: "user", label: "Artist", emoji: "🎨", hint: "I want to draw & contribute" },
@@ -43,7 +43,7 @@ export default function AuthPage({ mode = "login", onAuthSuccess }) {
   return (
     <main className="auth-page">
       <Link to="/" className="brand auth-brand" aria-label="FruitSketch home">
-        <span className="brand-mark" aria-hidden="true"><PencilIcon /></span>
+        <Logo />
         <span className="brand-name">Fruit<span>Sketch</span></span>
       </Link>
       <section className="auth-card">

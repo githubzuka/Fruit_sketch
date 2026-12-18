@@ -1,4 +1,35 @@
+# Dependencies
 node_modules/
+.pnpm-store/
+
+# Build output
 dist/
 .vite/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.egg-info/
+
+# Environment / secrets — never commit
+.env
+.env.local
+.env.*.local
+
+# Dataset downloads (thousands of generated PNGs + .npy archives)
+FruitSketch_Dataset/
 *.npy
+
+# Logs
+*.log
+logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { BullseyeIcon, ShieldIcon, StarIcon } from "../components/Icons";
 
 export default function AboutPage() {
@@ -67,6 +68,10 @@ export default function AboutPage() {
       <section className="about-cta">
         <h2>Ready to start?</h2>
         <p>Open a new drawing and sketch your first fruit in under a minute.</p>
+        <div className="about-cta-actions">
+          <Link to="/" className="button button-light">Start drawing</Link>
+          <Link to="/fruits" className="button button-outline-light">Browse fruits</Link>
+        </div>
       </section>
     </main>
   );

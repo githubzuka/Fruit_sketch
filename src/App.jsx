@@ -13,6 +13,7 @@ import ContributePage from "./pages/ContributePage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import { setSignedInUser, clearSignedInUser, getSignedInUser } from "./data/contributions";
 import { logOut, fetchMe } from "./data/api";
+import { usePageSeo } from "./seo/meta";
 
 const NAV_ROUTES = {
   home: "/",
@@ -31,6 +32,9 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(cached?.role === "admin");
   const activeNav = Object.keys(NAV_ROUTES).find((id) => NAV_ROUTES[id] === pathname) ?? null;
   const isAuthPage = pathname === "/login" || pathname === "/signup";
+
+  // Keep title, description, canonical and structured data in sync per route.
+  usePageSeo(pathname);
 
   // Re-check the server session on load (cookie may still be valid even
   // after a refresh, or may have expired while localStorage stayed stale).
@@ -67,6 +71,17 @@ export default function App() {
     navigate("/", { state: null });
   };
 
+  const handleNavigate = (id) => {
+    // "New Drawing" always restarts the workflow from the mode picker.
+    if (id === "new-drawing") {
+      setMode(null);
+      setWorkflowKey((key) => key + 1);
+      navigate("/", { state: null });
+      return;
+    }
+    navigate(NAV_ROUTES[id]);
+  };
+
   const handleLogout = () => {
     logOut().catch(() => { });
     clearSignedInUser();
@@ -81,7 +96,7 @@ export default function App() {
           mode={mode}
           onModeChange={handleModeChange}
           activeNav={activeNav}
-          onNavigate={(id) => navigate(NAV_ROUTES[id])}
+          onNavigate={handleNavigate}
           childName={child}
           childList={[]}
           onSwitchChild={setChild}
