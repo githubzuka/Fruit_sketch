@@ -4,3 +4,4 @@ pymongo>=4.6
 cloudinary>=1.40
 python-dotenv>=1.0
 requests>=2.31
+gunicorn>=22.0

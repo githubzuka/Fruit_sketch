@@ -1,0 +1,17 @@
+# Render Blueprint for the FruitSketch frontend.
+# The static SPA is built with `npm run build` and served with `node server.js`,
+# which binds 0.0.0.0 on $PORT (Render sets PORT automatically).
+services:
+  - type: web
+    name: fruitsketch
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      # Point the frontend at the deployed Flask API.
+      - key: VITE_API_URL
+        value: https://api.aetmaadwellness.com

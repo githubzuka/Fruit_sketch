@@ -1,8 +1,12 @@
 // Talks to the Flask image-upload backend (Cloudinary + MongoDB).
-// Keep the default host as "localhost" so the session cookie (set by Flask on
-// localhost) is same-site and sent with every request. "127.0.0.1" would be a
-// different cookie domain and silently drop auth (403 on admin routes).
-const API_BASE = (import.meta.env.VITE_API_URL ?? "http://localhost:5000").replace(/\/+$/, "");
+// Reads VITE_API_URL (Vite's prefix) and falls back to REACT_APP_API_URL
+// (used in some hosting dashboards) before defaulting to localhost:5000.
+// Keep the default host as "localhost" so the session cookie is same-site.
+const RAW_API_URL =
+  import.meta.env.VITE_API_URL ??
+  import.meta.env.REACT_APP_API_URL ??
+  "http://localhost:5000";
+const API_BASE = String(RAW_API_URL).replace(/\/+$/, "");
 
 // Session cookies so /auth/me and admin routes work.
 const FETCH_OPTS = { credentials: "include" };

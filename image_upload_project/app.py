@@ -28,14 +28,29 @@ if _missing:
     )
 
 app = Flask(__name__)
-CORS(app, supports_credentials=True)  # allow the Vite dev server to call this API with cookies
+
+# Allowed origins: localhost for dev + any extra domains from CORS_ORIGINS
+# (comma-separated, e.g. https://fruitsketch.onrender.com).
+_extra_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+ALLOWED_ORIGINS = [
+    "http://localhost:5173", "http://127.0.0.1:5173",
+    "http://localhost:5199", "http://127.0.0.1:5199",
+    "http://localhost:4173", "http://127.0.0.1:4173",
+    *_extra_origins,
+]
+CORS(app, origins=ALLOWED_ORIGINS, supports_credentials=True)
 app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)  # for session auth
 
 # Maximum upload size: 5 MB
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
-# Session cookie works on http://localhost during development.
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+# Session cookies. In production the frontend (e.g. *.onrender.com) and the API
+# (api.aetmaadwellness.com) are different sites, so the cookie must be
+# SameSite=None + Secure to be sent cross-site.
+_is_https = any(o.startswith("https://") for o in _extra_origins) or os.getenv("FLASK_ENV") == "production"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "None" if _is_https else "Lax"
+app.config["SESSION_COOKIE_SECURE"] = _is_https
 
 # Connect Cloudinary
 cloudinary.config(
@@ -645,19 +660,33 @@ def run_dual_stack(port: int):
         app.run(host="127.0.0.1", port=port, debug=False)
 
 
-if __name__ == "__main__":
+def seed_admin():
     if users_collection.find_one({"email": ADMIN_EMAIL}) is None:
         users_collection.insert_one({
             "name": "Admin", "email": ADMIN_EMAIL, "password": hash_password(ADMIN_PASSWORD),
             "role": "admin", "created_at": datetime.now(timezone.utc),
         })
     ensure_default_objects()
-    # debug=True enables the auto-reloader, which double-starts the server on
-    # Windows. Keep it off unless explicitly requested.
-    debug = os.getenv("FLASK_DEBUG", "0") == "1"
-    port = int(os.getenv("FLASK_PORT", "5000"))
-    host = os.getenv("FLASK_HOST", "")
-    if debug or host:
-        app.run(host=host or "127.0.0.1", port=port, debug=debug)
+
+
+# Entry point for gunicorn on hosts like Render:
+#   gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+# (the seeding below runs at import so the admin / default objects exist).
+seed_admin()
+
+
+if __name__ == "__main__":
+    # Hosted platforms (Render/Railway/Fly) set PORT and require binding 0.0.0.0.
+    hosted_port = os.getenv("PORT")
+    if hosted_port:
+        app.run(host="0.0.0.0", port=int(hosted_port), debug=False)
     else:
-        run_dual_stack(port)
+        # debug=True enables the auto-reloader, which double-starts the server
+        # on Windows. Keep it off unless explicitly requested.
+        debug = os.getenv("FLASK_DEBUG", "0") == "1"
+        port = int(os.getenv("FLASK_PORT", "5000"))
+        host = os.getenv("FLASK_HOST", "")
+        if debug or host:
+            app.run(host=host or "127.0.0.1", port=port, debug=debug)
+        else:
+            run_dual_stack(port)

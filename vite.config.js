@@ -1,16 +1,22 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+// Render (and other hosts) provide a $PORT to bind and require 0.0.0.0.
+// Locally we keep 127.0.0.1:5173 so the Windows "localhost resolves to ::1
+// first" quirk does not stall requests.
+const isHosted = Boolean(process.env.PORT);
+
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Bind IPv4 loopback explicitly: on Windows, Vite's default "localhost"
-    // can end up listening on ::1 only, so http://localhost:5173 stalls.
-    host: "127.0.0.1",
-    port: 5173,
+    host: isHosted ? "0.0.0.0" : "127.0.0.1",
+    port: Number(process.env.PORT) || 5173,
+    strictPort: false,
+    allowedHosts: true,
   },
   preview: {
-    host: "127.0.0.1",
-    port: 4173,
+    host: isHosted ? "0.0.0.0" : "127.0.0.1",
+    port: Number(process.env.PORT) || 4173,
+    allowedHosts: true,
   },
 });
