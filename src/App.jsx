@@ -12,6 +12,7 @@ import ContactPage from "./pages/ContactPage";
 import ContributePage from "./pages/ContributePage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import ProfilePage from "./pages/ProfilePage";
+import ChoosePage from "./pages/ChoosePage";
 import { setSignedInUser, clearSignedInUser, getSignedInUser } from "./data/contributions";
 import { logOut, fetchMe } from "./data/api";
 import { usePageSeo } from "./seo/meta";
@@ -25,7 +26,8 @@ const NAV_ROUTES = {
 
 export default function App() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const [mode, setMode] = useState(null);
   const [workflowKey, setWorkflowKey] = useState(0);
   const cached = getSignedInUser();
@@ -65,6 +67,14 @@ export default function App() {
     return () => { alive = false; };
   }, []);
 
+  // Coming from /choose with "Draw a fruit" -> always start at the mode picker.
+  useEffect(() => {
+    if (pathname === "/" && location.state?.pickMode) {
+      setMode(null);
+      setWorkflowKey((key) => key + 1);
+    }
+  }, [pathname, location.state]);
+
   const handleAuthSuccess = (user) => {
     setSignedInUser(user);
     setChild(user.name);
@@ -73,7 +83,7 @@ export default function App() {
     setIsSignedIn(true);
     if (user.role === "admin") navigate("/admin");
     else if (user.role === "parent") navigate("/parent");
-    else navigate("/");
+    else navigate("/choose");
   };
 
   const handleModeChange = (nextMode) => {
@@ -144,6 +154,7 @@ export default function App() {
         <Route path="/contribute" element={<ContributePage isSignedIn={isSignedIn} />} />
         <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="/profile" element={<ProfilePage onSignOut={handleLogout} />} />
+        <Route path="/choose" element={<ChoosePage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<AuthPage mode="login" onAuthSuccess={handleAuthSuccess} />} />
         <Route path="/signup" element={<AuthPage mode="signup" onAuthSuccess={handleAuthSuccess} />} />

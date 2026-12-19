@@ -295,6 +295,7 @@ def profile():
         "joined": user.get("created_at").isoformat() if user.get("created_at") else None,
         "usage": usage_summary(counts),
         "contributions": {"total": contributor.get("total", 0), "datasets": datasets},
+        "sketches": user.get("sketches", []),
     })
 
 
@@ -472,14 +473,35 @@ def submit_drawing():
             upsert=True,
         )
 
+        # Push the new sketch onto the user's profile so /profile can list it.
+        users_collection.update_one(
+            {"email": user["email"]},
+            {
+                "$push": {
+                    "sketches": {
+                        "id": str(saved.inserted_id),
+                        "object_slug": object_slug,
+                        "image_url": result["secure_url"],
+                        "created_at": datetime.now(timezone.utc).isoformat(),
+                    }
+                },
+                "$inc": {"sketch_count": 1},
+            },
+        )
+
         count = drawings_collection.count_documents({"object_slug": object_slug})
         stats = contributors_collection.find_one({"name": contributor}) or {}
+        by_object = stats.get("by_object", {})
         return jsonify({
             "message": "Drawing contributed!",
             "id": str(saved.inserted_id),
             "image_url": result["secure_url"],
             "object_count": count,
             "contributor_total": stats.get("total", 1),
+            "profile": {
+                "total": stats.get("total", 1),
+                "datasets": sum(1 for v in by_object.values() if v >= IMAGES_PER_DATASET),
+            },
         }), 201
 
     except Exception:

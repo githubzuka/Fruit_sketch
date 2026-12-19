@@ -109,9 +109,24 @@ export default function ProfilePage({ onSignOut }) {
         ))}
       </section>
 
+      {profile.sketches?.length > 0 && (
+        <section className="profile-sketches" aria-labelledby="sketches-heading">
+          <h2 id="sketches-heading">My contributed sketches</h2>
+          <p className="contribute-explain">{profile.sketches.length} sketch{profile.sketches.length === 1 ? "" : "es"} added to the dataset.</p>
+          <ul className="sketch-gallery">
+            {[...profile.sketches].reverse().map((sketch) => (
+              <li key={sketch.id} className="sketch-tile">
+                <img src={sketch.image_url} alt={`${sketch.object_slug} sketch`} loading="lazy" />
+                <span>{sketch.object_slug.replace(/-/g, " ")}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="profile-actions">
-        <Link to="/" className="button button-primary">Start drawing</Link>
-        <Link to="/contribute" className="button button-light">Contribute sketches</Link>
+        <Link to="/choose" className="button button-primary">Draw or contribute</Link>
+        <Link to="/profile" className="button button-light">Refresh profile</Link>
         <button type="button" className="button button-ghost" onClick={onSignOut}>Log out</button>
       </section>
     </main>
