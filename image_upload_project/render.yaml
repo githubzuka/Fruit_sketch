@@ -1,0 +1,28 @@
+# Render Blueprint for the FruitSketch Flask API.
+# (If you use the root render.yaml instead, this file is ignored.)
+# Deploy from the repo root and set the values in the Render dashboard.
+services:
+  - type: web
+    name: fruitsketch-api
+    runtime: python
+    plan: free
+    rootDir: image_upload_project
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+    healthCheckPath: /objects
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: MONGO_URI
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: FLASK_SECRET_KEY
+        sync: false
+      # Comma-separated frontend origin(s), e.g. https://fruitsketch.onrender.com
+      - key: CORS_ORIGINS
+        sync: false
