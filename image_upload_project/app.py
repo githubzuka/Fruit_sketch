@@ -44,9 +44,9 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)  # for s
 # Maximum upload size: 5 MB
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
-# Session cookies. In production the frontend (e.g. *.onrender.com) and the API
-# (api.aetmaadwellness.com) are different sites, so the cookie must be
-# SameSite=None + Secure to be sent cross-site.
+# Session cookies. In production the frontend and the API can live on
+# different sites, so the cookie must be SameSite=None + Secure to be sent
+# cross-site.
 _is_https = any(o.startswith("https://") for o in _extra_origins) or os.getenv("FLASK_ENV") == "production"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "None" if _is_https else "Lax"

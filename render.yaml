@@ -12,6 +12,5 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20.11.1
-      # Point the frontend at the deployed Flask API.
-      - key: VITE_API_URL
-        value: https://api.aetmaadwellness.com
+      # VITE_API_URL: set this in the Render dashboard to your deployed
+      # Flask API URL (Service → Environment → Add Environment Variable).

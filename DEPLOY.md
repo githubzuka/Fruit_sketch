@@ -37,7 +37,7 @@ startCommand: npm run start
 | Build Command | `npm install && npm run build` |
 | Start Command | `npm run start` |
 | Health Check Path | `/` |
-| Env var | `VITE_API_URL = https://api.aetmaadwellness.com` |
+| Env var | `VITE_API_URL` = the URL of your deployed Flask API (set in Render → Environment) |
 
 > `VITE_API_URL` must use the **`VITE_`** prefix — Vite ignores
 > `REACT_APP_*`. (The API client also reads `REACT_APP_API_URL` as a fallback.)
