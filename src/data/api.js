@@ -5,11 +5,22 @@
 // vercel.json rewrites to the deployed Flask API (see vercel.json) — the browser
 // never makes a cross-origin request, so CORS and third-party cookies are not
 // needed. In local dev the default is localhost:5000, whose cookie is same-site.
+//
+// An env value that lacks a scheme (e.g. "fruitsketch-api.onrender.com") would
+// resolve as a relative path and 404, so it counts as unset unless it is either
+// an absolute http(s) URL or a root-relative path ("/api").
+function resolveApiUrl(raw) {
+  const value = String(raw ?? "").trim().replace(/\/+$/, "");
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value) || value.startsWith("/")) return value;
+  return null;
+}
+
 const RAW_API_URL =
-  import.meta.env.VITE_API_URL ??
-  import.meta.env.REACT_APP_API_URL ??
+  resolveApiUrl(import.meta.env.VITE_API_URL) ??
+  resolveApiUrl(import.meta.env.REACT_APP_API_URL) ??
   (import.meta.env.PROD ? "/api" : "http://localhost:5000");
-const API_BASE = String(RAW_API_URL).replace(/\/+$/, "");
+const API_BASE = RAW_API_URL;
 
 export { API_BASE };
 
