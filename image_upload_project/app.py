@@ -36,6 +36,7 @@ ALLOWED_ORIGINS = [
     "http://localhost:5173", "http://127.0.0.1:5173",
     "http://localhost:5199", "http://127.0.0.1:5199",
     "http://localhost:4173", "http://127.0.0.1:4173",
+    "https://drawwithuss.vercel.app",
     *_extra_origins,
 ]
 CORS(app, origins=ALLOWED_ORIGINS, supports_credentials=True)

@@ -8,6 +8,7 @@ import {
   IMAGES_PER_DATASET,
   DATASETS_FOR_TOP_CONTRIBUTOR,
   getMe,
+  API_BASE,
 } from "../data/api";
 import { DrawingCanvas } from "../components/ContributeCanvas";
 import { objectEmoji } from "../components/ObjectArt";
@@ -327,19 +328,30 @@ export default function ContributePage({ isSignedIn = false }) {
         <section className="contribute-signup-gate" role="alert">
           <h2>Backend not connected</h2>
           <p className="contribute-explain">
-            Could not reach the FruitSketch API at <code>http://localhost:5000</code> ({loadError}).
+            Could not reach the FruitSketch API at <code>{API_BASE}</code> ({loadError}).
           </p>
-          <ol className="offline-steps">
-            <li>Open a terminal in <code>image_upload_project</code>.</li>
-            <li>
-              Start the backend: <code>.\venv\Scripts\python.exe app.py</code>
-            </li>
-            <li>Reload this page once it prints <code>Running on http://127.0.0.1:5000</code>.</li>
-          </ol>
-          <p className="contribute-explain">
-            Tip: run <code>start-dev.ps1</code> from the project root to start the backend and
-            frontend together.
-          </p>
+          {/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(API_BASE) ? (
+            <>
+              <ol className="offline-steps">
+                <li>Open a terminal in <code>image_upload_project</code>.</li>
+                <li>
+                  Start the backend: <code>.\venv\Scripts\python.exe app.py</code>
+                </li>
+                <li>Reload this page once it prints <code>Running on http://127.0.0.1:5000</code>.</li>
+              </ol>
+              <p className="contribute-explain">
+                Tip: run <code>start-dev.ps1</code> from the project root to start the backend and
+                frontend together.
+              </p>
+            </>
+          ) : (
+            <p className="contribute-explain">
+              This site is deployed — the API runs on a free host that sleeps when idle. Wait
+              about 30 seconds for it to wake up, then reload this page. If it still fails, check
+              that the backend is running and that the <code>/api</code> proxy in{" "}
+              <code>vercel.json</code> points at it.
+            </p>
+          )}
         </section>
       ) : null}
 

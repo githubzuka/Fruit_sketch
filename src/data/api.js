@@ -1,12 +1,17 @@
 // Talks to the Flask image-upload backend (Cloudinary + MongoDB).
 // Reads VITE_API_URL (Vite's prefix) and falls back to REACT_APP_API_URL
-// (used in some hosting dashboards) before defaulting to localhost:5000.
-// Keep the default host as "localhost" so the session cookie is same-site.
+// (used in some hosting dashboards).
+// In a production build (e.g. Vercel) the default is same-origin "/api", which
+// vercel.json rewrites to the deployed Flask API (see vercel.json) — the browser
+// never makes a cross-origin request, so CORS and third-party cookies are not
+// needed. In local dev the default is localhost:5000, whose cookie is same-site.
 const RAW_API_URL =
   import.meta.env.VITE_API_URL ??
   import.meta.env.REACT_APP_API_URL ??
-  "http://localhost:5000";
+  (import.meta.env.PROD ? "/api" : "http://localhost:5000");
 const API_BASE = String(RAW_API_URL).replace(/\/+$/, "");
+
+export { API_BASE };
 
 // Session cookies so /auth/me and admin routes work.
 const FETCH_OPTS = { credentials: "include" };

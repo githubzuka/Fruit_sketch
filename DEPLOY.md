@@ -7,6 +7,32 @@ The app has two pieces that deploy separately:
 | **Frontend** (React + Vite) | repo root | Node — builds to `dist/`, served by `node server.js` |
 | **Backend** (Flask + MongoDB + Cloudinary) | `image_upload_project/` | Python — run with gunicorn |
 
+## Frontend on Vercel (`drawwithuss.vercel.app`)
+
+The frontend is deployed on Vercel; the Flask API is deployed separately on
+Render (`https://fruitsketch-api.onrender.com`).
+
+**How they connect:** the production build calls the same-origin path `/api`
+(`src/data/api.js`), and `vercel.json` rewrites `/api/*` to
+`https://fruitsketch-api.onrender.com/*`. The browser therefore only talks to
+`drawwithuss.vercel.app` — no CORS preflight and no cross-site cookies, so
+login sessions keep working. No Vercel environment variable is required.
+
+If the Render API URL ever changes, update it in **two** places:
+`vercel.json` (`rewrites[0].destination`) and, if you want direct calls from
+another host, set `VITE_API_URL` there.
+
+The Flask side still accepts the Vercel origin
+(`https://drawwithuss.vercel.app` is in `ALLOWED_ORIGINS` in
+`image_upload_project/app.py`) in case you ever call the API directly.
+
+> Remember: a free Render service sleeps after inactivity — the first request
+> can take ~30s to wake it. Vercel's rewrite has a timeout; a cold backend may
+> make the first load slow, so reload once it is awake.
+
+> Render frontend (`node server.js`) does not have the Vercel rewrite — set
+> `VITE_API_URL=https://fruitsketch-api.onrender.com` in its environment.
+
 ## Why the first Render deploy failed
 
 Render ran `npm run dev` (Vite dev server), which was bound to `127.0.0.1:5173`
