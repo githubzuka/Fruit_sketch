@@ -84,5 +84,25 @@ export async function featureImage(id, featured) {
   }));
 }
 
+export async function fetchProfile() {
+  return handle(await fetch(`${API_BASE}/profile`, FETCH_OPTS));
+}
+
+export async function fetchDrawingUsage() {
+  return handle(await fetch(`${API_BASE}/drawings/usage`, FETCH_OPTS));
+}
+
+/** Records one completed drawing in a mode. Throws when the limit is reached. */
+export async function recordDrawingUsage(mode) {
+  return handle(await fetch(`${API_BASE}/drawings/usage`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode }),
+  }));
+}
+
 export const IMAGES_PER_DATASET = 5;
 export const DATASETS_FOR_TOP_CONTRIBUTOR = 3;
+export const DRAWINGS_PER_MODE = 2;
+export const DRAWING_MODES = ["practice", "test", "bonus"];

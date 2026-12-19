@@ -147,6 +147,63 @@ function ObjectPicker({ objects, onPick, onAddObject, signedIn }) {
   );
 }
 
+function NewObjectBox({ object, onBack, onDone }) {
+  const [status, setStatus] = useState("idle");
+  const [message, setMessage] = useState("");
+  const [count, setCount] = useState(0);
+  const canvasRef = useRef(null);
+  const emoji = objectEmoji(object.slug, object.emoji);
+
+  const save = async () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    setStatus("saving");
+    setMessage("");
+    try {
+      const blob = await canvas.toBlob("image/png");
+      const result = await submitDrawing({ object: object.slug, blob });
+      setCount(result.object_count);
+      setStatus("done");
+      setMessage(`Saved! ${result.object_count} / ${IMAGES_PER_DATASET} for ${object.name}.`);
+      canvasRef.current?.clearCanvas();
+    } catch (err) {
+      setStatus("error");
+      setMessage(err.message);
+    }
+  };
+
+  return (
+    <section className="new-object-box" aria-labelledby="new-object-heading">
+      <div className="new-object-head">
+        <span className="new-object-badge">✨ New object added</span>
+        <h2 id="new-object-heading">{emoji} {object.name}</h2>
+        <p className="contribute-explain">
+          Your object is live for everyone! Make the first sketch for it right here.
+        </p>
+      </div>
+      <div className={`sketch-reference ${object.reference_url ? "has-photo" : ""}`}>
+        <span className="sketch-reference-label">Reference</span>
+        <div className="sketch-reference-art" aria-hidden="true">
+          {object.reference_url ? <img src={object.reference_url} alt="" /> : <span className="object-emoji sketch-emoji">{emoji}</span>}
+        </div>
+      </div>
+      <DrawingCanvas ref={canvasRef} label={`${object.name} sketch canvas`} />
+      <div className="sketch-panel-actions">
+        <button type="button" className="submit-button" onClick={save} disabled={status === "saving"}>
+          {status === "saving" ? "Uploading…" : "Contribute first sketch"}
+        </button>
+        <button type="button" className="button button-light" onClick={onBack}>Back to objects</button>
+        {message && (
+          <p className={status === "error" ? "form-error" : "submit-confirmation"} role="status">{message}</p>
+        )}
+        {count >= IMAGES_PER_DATASET && (
+          <button type="button" className="button button-primary" onClick={onDone}>Done ✓</button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function SketchPanel({ object, onBack }) {
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
@@ -211,12 +268,13 @@ function SketchPanel({ object, onBack }) {
   );
 }
 
-export default function ContributePage() {
+export default function ContributePage({ isSignedIn = false }) {
   const [me, setMe] = useState(null);
   const [checked, setChecked] = useState(false);
   const [objects, setObjects] = useState(null);
   const [contributors, setContributors] = useState([]);
   const [selected, setSelected] = useState(null);
+  const [newObject, setNewObject] = useState(null);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
@@ -240,15 +298,16 @@ export default function ContributePage() {
     setObjects((current) =>
       [...current, withCount].sort((a, b) => a.name.localeCompare(b.name)),
     );
-    // Drop the user straight into sketching their brand-new object.
-    setSelected(withCount);
+    // Open the dedicated "new object" sketch box so the user can draw it now.
+    setSelected(null);
+    setNewObject(withCount);
   };
 
   const refreshObjects = () => {
     fetchObjects().then(setObjects).catch(() => { });
   };
 
-  const signedIn = checked && me?.signedIn;
+  const signedIn = isSignedIn && checked && me?.signedIn;
 
   return (
     <main className="page-content contribute-page">
@@ -284,11 +343,21 @@ export default function ContributePage() {
         </section>
       ) : null}
 
+      {signedIn && newObject ? (
+        <NewObjectBox
+          object={newObject}
+          onBack={() => { setNewObject(null); refreshObjects(); }}
+          onDone={() => { setNewObject(null); refreshObjects(); }}
+        />
+      ) : null}
+
       {signedIn && selected ? (
         <SketchPanel object={selected} onBack={() => { setSelected(null); refreshObjects(); }} />
       ) : null}
 
-      {objects ? <ObjectPicker objects={objects} onPick={setSelected} onAddObject={handleAddObject} /> : null}
+      {signedIn && objects ? (
+        <ObjectPicker objects={objects} onPick={setSelected} onAddObject={handleAddObject} />
+      ) : null}
 
       <TopContributors contributors={contributors} />
     </main>

@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import DrawingCanvas from "../components/DrawingCanvas";
 import FruitPicker from "../components/FruitPicker";
 import ModePicker from "../components/ModePicker";
 import { DRAWING_MODES, FRUITS } from "../data/fruits";
+import { fetchDrawingUsage, recordDrawingUsage } from "../data/api";
 
 function randomFruit() {
   return FRUITS[Math.floor(Math.random() * FRUITS.length)];
@@ -50,7 +51,7 @@ function CanvasPlaceholder({ message }) {
   );
 }
 
-export default function DrawingPage({ mode, onSelectMode }) {
+export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireAuth }) {
   const { state } = useLocation();
   const initialFruit = mode === "bonus"
     ? randomFruit()
@@ -62,11 +63,50 @@ export default function DrawingPage({ mode, onSelectMode }) {
   });
   const [strokeCount, setStrokeCount] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [usage, setUsage] = useState(null);
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  // Load the signed-in user's drawing allowance from the database.
+  useEffect(() => {
+    if (!isSignedIn) {
+      setUsage(null);
+      return undefined;
+    }
+    let alive = true;
+    fetchDrawingUsage()
+      .then((data) => alive && setUsage(data))
+      .catch(() => { });
+    return () => { alive = false; };
+  }, [isSignedIn, mode]);
+
+  const modeRemaining = mode && usage ? usage.remaining?.[mode] : null;
+  const modeUsed = mode && usage ? usage.used?.[mode] : null;
+  const modeLimit = usage?.limits?.[mode] ?? null;
+  const modeFull = modeRemaining !== null && modeRemaining <= 0;
 
   const handleStrokeCountChange = useCallback((count) => {
     setStrokeCount(count);
     if (count > 0) setSubmitted(false);
   }, []);
+
+  const handleSubmit = async () => {
+    if (!isSignedIn) {
+      onRequireAuth?.();
+      return;
+    }
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const result = await recordDrawingUsage(mode);
+      setUsage(result);
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const chooseFruit = (fruit) => {
     setSelectedFruit(fruit);
@@ -93,6 +133,26 @@ export default function DrawingPage({ mode, onSelectMode }) {
   const article = selectedFruit && /^[aeiou]/i.test(selectedFruit.name) ? "an" : "a";
   const canvasTitle = selectedFruit ? `${selectedFruit.name} drawing` : "Fruit drawing";
 
+  if (!isSignedIn) {
+    return (
+      <main className="page-content sketch-page">
+        <h1 className="visually-hidden">FruitSketch — Draw Fruit Sketches Online</h1>
+        <section className="auth-gate-card">
+          <div className="gate-icon" aria-hidden="true">🎨</div>
+          <h2>Sign up to start drawing</h2>
+          <p>
+            Create a free account to draw in any mode, keep track of your sketches,
+            and contribute to the dataset.
+          </p>
+          <div className="contribute-auth-actions">
+            <Link to="/signup" className="button button-primary">Create account</Link>
+            <Link to="/login" className="button button-secondary">Sign in</Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="page-content sketch-page">
       <h1 className="visually-hidden">FruitSketch — Draw Fruit Sketches Online</h1>
@@ -105,20 +165,37 @@ export default function DrawingPage({ mode, onSelectMode }) {
             fruit={selectedFruit}
             onStrokeCountChange={handleStrokeCountChange}
           >
-            {strokeCount > 0 && (
+            {modeLimit !== null && (
+              <div className={`mode-allowance${modeFull ? " is-full" : ""}`}>
+                {modeFull
+                  ? `✅ You’ve used all ${modeLimit} drawings in ${modeDetails.label} mode.`
+                  : `🎨 ${modeRemaining} of ${modeLimit} drawings left in ${modeDetails.label} mode`}
+              </div>
+            )}
+            {modeFull ? (
               <div className="submit-panel">
-                <p>{submitted ? "Your drawing is ready for your dataset." : "Finished your drawing?"}</p>
+                <p>Great job! Come back to try another mode.</p>
+                <Link to="/profile" className="button button-primary">View my profile</Link>
+              </div>
+            ) : strokeCount > 0 ? (
+              <div className="submit-panel">
+                <p>{submitted ? "Your drawing has been saved." : "Finished your drawing?"}</p>
                 <button
                   type="button"
                   className="submit-button"
-                  disabled={submitted}
-                  onClick={() => setSubmitted(true)}
+                  disabled={submitted || submitting}
+                  onClick={handleSubmit}
                 >
-                  {submitted ? "Submitted ✓" : "Submit drawing"}
+                  {submitted ? "Submitted ✓" : submitting ? "Saving…" : "Submit drawing"}
                 </button>
-                {submitted && <p className="submit-confirmation" role="status">Submitted. No prediction or training is run.</p>}
+                {submitted && (
+                  <p className="submit-confirmation" role="status">
+                    Saved to your account. {modeRemaining !== null ? `${modeRemaining} drawing${modeRemaining === 1 ? "" : "s"} left in this mode.` : ""}
+                  </p>
+                )}
+                {submitError && <p className="form-error" role="alert">{submitError}</p>}
               </div>
-            )}
+            ) : null}
           </DrawingCanvas>
         ) : (
           <>
@@ -132,7 +209,7 @@ export default function DrawingPage({ mode, onSelectMode }) {
               }
             />
             <aside className="setup-panel">
-              {step === "mode" && <ModePicker onSelect={onSelectMode} />}
+              {step === "mode" && <ModePicker onSelect={onSelectMode} usage={usage} />}
               {step === "fruit" && <FruitPicker mode={mode} onSelect={chooseFruit} />}
               {step === "ready" && selectedFruit && modeDetails && (
                 <section className="setup-section target-setup" aria-live="polite">
@@ -157,9 +234,15 @@ export default function DrawingPage({ mode, onSelectMode }) {
                     </p>
                   )}
                   <div className="fruit-name-label">{selectedFruit.name}</div>
-                  <button type="button" className="start-drawing-button" onClick={() => setStep("draw")}>
-                    Start Drawing
-                  </button>
+                  {modeFull ? (
+                    <p className="limit-note">
+                      You’ve used all {modeLimit} drawings in {modeDetails.label} mode. Pick another mode to keep going!
+                    </p>
+                  ) : (
+                    <button type="button" className="start-drawing-button" onClick={() => setStep("draw")}>
+                      Start Drawing
+                    </button>
+                  )}
                   {mode === "bonus" ? (
                     <button type="button" className="text-button" onClick={surpriseAgain}>Surprise me again</button>
                   ) : (

@@ -42,7 +42,10 @@ function useDropdown() {
 export default function Header({
   activeNav = "new-drawing",
   onNavigate = () => { },
-  childName = "Guest",
+  childName = "",
+  isSignedIn = false,
+  onSignIn = () => { },
+  onSignUp = () => { },
   userEmail = null,
   onParentDashboard = () => { },
   onAdminDashboard = null,
@@ -128,56 +131,65 @@ export default function Header({
             ))}
           </nav>
 
-          <div ref={profileMenu.ref} className="dropdown-wrap profile-wrap">
-            <button
-              type="button"
-              className="profile-button"
-              onClick={() => profileMenu.setOpen(!profileMenu.open)}
-              aria-haspopup="menu"
-              aria-expanded={profileMenu.open}
-              aria-label={`Open profile menu for ${childName}`}
-            >
-              <span className="avatar" aria-hidden="true"><PersonIcon /></span>
-              <span className="profile-name">{childName}</span>
-              <span className="chevron-slot" aria-hidden="true"><ChevronDownIcon className={profileMenu.open ? "chevron is-open" : "chevron"} /></span>
-            </button>
-            {profileMenu.open && (
-              <div className="dropdown-menu profile-menu" role="menu">
-                {userEmail && <p className="profile-email" title={userEmail}>{userEmail}</p>}
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="dropdown-option"
-                  onClick={() => { onParentDashboard(); profileMenu.setOpen(false); }}
-                >
-                  👨‍👩‍👧 Parent dashboard
-                </button>
-                {onAdminDashboard && (
+          {isSignedIn ? (
+            <div ref={profileMenu.ref} className="dropdown-wrap profile-wrap">
+              <button
+                type="button"
+                className="profile-button"
+                onClick={() => profileMenu.setOpen(!profileMenu.open)}
+                aria-haspopup="menu"
+                aria-expanded={profileMenu.open}
+                aria-label={`Open profile menu for ${childName || "your account"}`}
+              >
+                <span className="avatar" aria-hidden="true"><PersonIcon /></span>
+                <span className="profile-name">{childName || "Account"}</span>
+                <span className="chevron-slot" aria-hidden="true"><ChevronDownIcon className={profileMenu.open ? "chevron is-open" : "chevron"} /></span>
+              </button>
+              {profileMenu.open && (
+                <div className="dropdown-menu profile-menu" role="menu">
+                  {userEmail && <p className="profile-email" title={userEmail}>{userEmail}</p>}
+                  <Link to="/profile" role="menuitem" className="dropdown-option" onClick={() => profileMenu.setOpen(false)}>
+                    👤 My profile
+                  </Link>
                   <button
                     type="button"
                     role="menuitem"
                     className="dropdown-option"
-                    onClick={() => { onAdminDashboard(); profileMenu.setOpen(false); }}
+                    onClick={() => { onParentDashboard(); profileMenu.setOpen(false); }}
                   >
-                    🛠️ Admin dashboard
+                    👨‍👩‍👧 Parent dashboard
                   </button>
-                )}
-                {!userEmail && (
-                  <Link to="/login" role="menuitem" className="dropdown-option" onClick={() => profileMenu.setOpen(false)}>
-                    Sign in
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="dropdown-option signout-option"
-                  onClick={() => { onLogout(); profileMenu.setOpen(false); }}
-                >
-                  🚪 Log out
-                </button>
-              </div>
-            )}
-          </div>
+                  {onAdminDashboard && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="dropdown-option"
+                      onClick={() => { onAdminDashboard(); profileMenu.setOpen(false); }}
+                    >
+                      🛠️ Admin dashboard
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="dropdown-option signout-option"
+                    onClick={() => { onLogout(); profileMenu.setOpen(false); }}
+                  >
+                    🚪 Log out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="auth-actions">
+              <button type="button" className="button button-ghost auth-action" onClick={() => { closeMenu(); onSignIn(); }}>
+                Sign in
+              </button>
+              <button type="button" className="button button-primary auth-action" onClick={() => { closeMenu(); onSignUp(); }}>
+                Sign up
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

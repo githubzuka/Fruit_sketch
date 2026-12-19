@@ -11,6 +11,7 @@ import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 import ContributePage from "./pages/ContributePage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import ProfilePage from "./pages/ProfilePage";
 import { setSignedInUser, clearSignedInUser, getSignedInUser } from "./data/contributions";
 import { logOut, fetchMe } from "./data/api";
 import { usePageSeo } from "./seo/meta";
@@ -28,10 +29,13 @@ export default function App() {
   const [mode, setMode] = useState(null);
   const [workflowKey, setWorkflowKey] = useState(0);
   const cached = getSignedInUser();
-  const [child, setChild] = useState(cached?.name ?? "Guest");
+  const [child, setChild] = useState(cached?.name ?? "");
   const [isAdmin, setIsAdmin] = useState(cached?.role === "admin");
+  const [userEmail, setUserEmail] = useState(cached?.email ?? null);
+  const [isSignedIn, setIsSignedIn] = useState(Boolean(cached?.name));
   const activeNav = Object.keys(NAV_ROUTES).find((id) => NAV_ROUTES[id] === pathname) ?? null;
   const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const isProtected = ["/contribute", "/parent", "/admin"].includes(pathname);
 
   // Keep title, description, canonical and structured data in sync per route.
   usePageSeo(pathname);
@@ -46,10 +50,15 @@ export default function App() {
         if (me.signedIn) {
           setSignedInUser(me);
           setChild(me.name);
+          setUserEmail(me.email);
           setIsAdmin(me.role === "admin");
+          setIsSignedIn(true);
         } else {
           clearSignedInUser();
           setIsAdmin(false);
+          setIsSignedIn(false);
+          setChild("");
+          setUserEmail(null);
         }
       })
       .catch(() => { });
@@ -59,10 +68,12 @@ export default function App() {
   const handleAuthSuccess = (user) => {
     setSignedInUser(user);
     setChild(user.name);
+    setUserEmail(user.email);
     setIsAdmin(user.role === "admin");
+    setIsSignedIn(true);
     if (user.role === "admin") navigate("/admin");
     else if (user.role === "parent") navigate("/parent");
-    else navigate("/contribute");
+    else navigate("/");
   };
 
   const handleModeChange = (nextMode) => {
@@ -86,6 +97,9 @@ export default function App() {
     logOut().catch(() => { });
     clearSignedInUser();
     setIsAdmin(false);
+    setIsSignedIn(false);
+    setChild("");
+    setUserEmail(null);
     navigate("/login");
   };
 
@@ -98,12 +112,13 @@ export default function App() {
           activeNav={activeNav}
           onNavigate={handleNavigate}
           childName={child}
-          childList={[]}
-          onSwitchChild={setChild}
+          isSignedIn={isSignedIn}
+          onSignIn={() => navigate("/login")}
+          onSignUp={() => navigate("/signup")}
           onParentDashboard={() => navigate("/parent")}
           onContribute={() => navigate("/contribute")}
           onAdminDashboard={isAdmin ? () => navigate("/admin") : null}
-          userEmail={cached?.email ?? null}
+          userEmail={userEmail}
           onLogout={handleLogout}
         />
       )}
@@ -111,18 +126,28 @@ export default function App() {
       <Routes>
         <Route
           path="/"
-          element={<DrawingPage key={workflowKey} mode={mode} onSelectMode={handleModeChange} />}
+          element={
+            <DrawingPage
+              key={workflowKey}
+              mode={mode}
+              onSelectMode={handleModeChange}
+              isSignedIn={isSignedIn}
+              onRequireAuth={() => navigate("/login")}
+              onProfile={() => navigate("/profile")}
+            />
+          }
         />
         <Route path="/fruits" element={<FruitListPage />} />
         <Route path="/design" element={<NewDesignPage />} />
         <Route path="/parent" element={<ParentDashboardPage />} />
         <Route path="/about" element={<AboutPage />} />
-        <Route path="/contribute" element={<ContributePage />} />
+        <Route path="/contribute" element={<ContributePage isSignedIn={isSignedIn} />} />
         <Route path="/admin" element={<AdminDashboardPage />} />
+        <Route path="/profile" element={<ProfilePage onSignOut={handleLogout} />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<AuthPage mode="login" onAuthSuccess={handleAuthSuccess} />} />
         <Route path="/signup" element={<AuthPage mode="signup" onAuthSuccess={handleAuthSuccess} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to={isSignedIn ? "/" : "/login"} replace />} />
       </Routes>
 
       {!isAuthPage && <Footer />}

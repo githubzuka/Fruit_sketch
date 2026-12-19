@@ -53,10 +53,16 @@ objects_collection = db["objects"]            # custom contribute objects (ice c
 drawings_collection = db["drawings"]          # contributed sketch images per object
 contributors_collection = db["contributors"]  # per-user contribution stats
 users_collection = db["users"]                # accounts (hashed passwords)
+usage_collection = db["usage"]                 # per-user drawing usage (2 per mode)
 
 IMAGES_PER_DATASET = 5
 ADMIN_EMAIL = "admin@fruitsketch.com"
 ADMIN_PASSWORD = "admin123"
+
+# Each account may complete this many drawings in every drawing mode
+# (Training, Test, Surprise).
+DRAWINGS_PER_MODE = 2
+DRAWING_MODES = ("practice", "test", "bonus")
 
 # Friendly emoji auto-selected for newly added objects (matched by keyword).
 EMOJI_KEYWORDS = {
@@ -255,6 +261,80 @@ def auth_me():
     return jsonify({"signedIn": True, "name": user["name"], "email": user["email"], "role": user.get("role", "user")})
 
 
+def usage_doc_for(email: str) -> dict:
+    """Return {mode: count} for a user, defaulting missing modes to 0."""
+    doc = usage_collection.find_one({"email": email}) or {}
+    counts = doc.get("counts", {}) if isinstance(doc.get("counts"), dict) else {}
+    return {mode: int(counts.get(mode, 0)) for mode in DRAWING_MODES}
+
+
+def usage_summary(counts: dict) -> dict:
+    return {
+        "limits": {mode: DRAWINGS_PER_MODE for mode in DRAWING_MODES},
+        "used": counts,
+        "remaining": {mode: max(0, DRAWINGS_PER_MODE - counts.get(mode, 0)) for mode in DRAWING_MODES},
+    }
+
+
+@app.route("/profile", methods=["GET"])
+def profile():
+    """Everything the account screen needs: identity, drawing limits and stats."""
+    user = current_user()
+    if not user:
+        return jsonify({"signedIn": False}), 200
+
+    counts = usage_doc_for(user["email"])
+    contributor = contributors_collection.find_one({"name": user["name"]}) or {}
+    by_object = contributor.get("by_object", {})
+    datasets = sum(1 for value in by_object.values() if value >= IMAGES_PER_DATASET)
+    return jsonify({
+        "signedIn": True,
+        "name": user["name"],
+        "email": user["email"],
+        "role": user.get("role", "user"),
+        "joined": user.get("created_at").isoformat() if user.get("created_at") else None,
+        "usage": usage_summary(counts),
+        "contributions": {"total": contributor.get("total", 0), "datasets": datasets},
+    })
+
+
+@app.route("/drawings/usage", methods=["GET"])
+def drawing_usage():
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Sign in to see your drawing allowance"}), 401
+    return jsonify(usage_summary(usage_doc_for(user["email"])))
+
+
+@app.route("/drawings/usage", methods=["POST"])
+def record_drawing_usage():
+    """Record one completed drawing in a mode; blocks after DRAWINGS_PER_MODE."""
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Sign in to draw — accounts keep your sketches safe"}), 401
+
+    data = request.get_json(silent=True) or request.form
+    mode = str(data.get("mode", "")).strip().lower()
+    if mode not in DRAWING_MODES:
+        return jsonify({"error": "Unknown drawing mode"}), 400
+
+    email = user["email"]
+    counts = usage_doc_for(email)
+    if counts[mode] >= DRAWINGS_PER_MODE:
+        return jsonify({
+            "error": f"You have used all {DRAWINGS_PER_MODE} drawings in {mode} mode",
+            **usage_summary(counts),
+        }), 429
+
+    counts[mode] += 1
+    usage_collection.update_one(
+        {"email": email},
+        {"$set": {"email": email, "counts": counts, "updated_at": datetime.now(timezone.utc)}},
+        upsert=True,
+    )
+    return jsonify({"message": "Drawing recorded", **usage_summary(counts)}), 201
+
+
 @app.route("/search")
 def search_image():
 
@@ -284,6 +364,8 @@ def search_image():
 
 @app.route("/objects", methods=["POST"])
 def add_object():
+    if not current_user():
+        return jsonify({"error": "Sign in to add a new object"}), 401
     name = request.form.get("name", "").strip()
     emoji = request.form.get("emoji", "").strip()
     reference = request.files.get("reference")  # optional real reference image
@@ -311,7 +393,16 @@ def add_object():
             app.logger.exception("Reference upload failed (object saved without it)")
 
     saved = objects_collection.insert_one(doc)
-    return jsonify({"message": "Object added", "id": str(saved.inserted_id), **doc}), 201
+    # Build the response explicitly: insert_one() adds an ObjectId "_id" to doc,
+    # which jsonify cannot serialise.
+    return jsonify({
+        "message": "Object added",
+        "id": str(saved.inserted_id),
+        "slug": slug,
+        "name": doc["name"],
+        "emoji": doc["emoji"],
+        "reference_url": doc.get("reference_url"),
+    }), 201
 
 
 @app.route("/objects/<slug>/reference", methods=["POST"])

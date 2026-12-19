@@ -969,8 +969,9 @@ input:focus-visible {
 
 .reference-image {
   display: grid;
-  min-height: 140px;
-  flex: 1;
+  min-height: 96px;
+  max-height: 150px;
+  flex: 0 1 auto;
   place-items: center;
   overflow: hidden;
   border: 1px solid #666;
@@ -985,7 +986,7 @@ input:focus-visible {
 .reference-image img {
   width: 100%;
   height: 100%;
-  max-height: 220px;
+  max-height: 140px;
   object-fit: contain;
   mix-blend-mode: multiply;
 }
@@ -3482,4 +3483,422 @@ input:focus-visible {
   background: #efeaff;
   color: #3c2f7a;
   font-size: 12px;
+}
+
+/* =========================================================
+   Auth actions in header (logged-out state)
+   ========================================================= */
+.auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-action {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.button-ghost {
+  background: transparent;
+  border-color: #d9d4ef;
+  color: #3c2f7a;
+}
+
+.button-ghost:hover {
+  background: #f4f2fb;
+  border-color: #b9b2e8;
+}
+
+/* =========================================================
+   Auth gate card (drawing page when logged out)
+   ========================================================= */
+.auth-gate-card {
+  display: flex;
+  min-height: 60vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px auto;
+  padding: 40px 24px;
+  max-width: 520px;
+  border: 1px solid #e4e1ee;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f7f5ff 100%);
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(50, 40, 100, 0.08);
+}
+
+.auth-gate-card h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #2e265e;
+}
+
+.auth-gate-card p {
+  margin: 0 0 8px;
+  color: #555;
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 420px;
+}
+
+/* =========================================================
+   Mode allowance + limits
+   ========================================================= */
+.mode-remaining {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eefaf1;
+  color: #2c7a4b;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.mode-remaining.is-full {
+  background: #fdeeee;
+  color: #b04a4a;
+}
+
+.mode-option.is-used {
+  opacity: 0.8;
+}
+
+.mode-allowance {
+  padding: 8px 12px;
+  border: 1px dashed #b9b2e8;
+  border-radius: 10px;
+  background: #f7f5ff;
+  color: #4a4468;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.mode-allowance.is-full {
+  border-color: #bfe6cf;
+  background: #eefaf1;
+  color: #2c7a4b;
+}
+
+.limit-note {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fdeeee;
+  color: #b04a4a;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* =========================================================
+   New object box (contribute)
+   ========================================================= */
+.new-object-box {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 22px 26px;
+  border: 2px solid #ffd66b;
+  border-radius: 16px;
+  background: #fffdf5;
+  box-shadow: 0 10px 30px rgba(255, 179, 71, 0.18);
+}
+
+.new-object-head {
+  margin-bottom: 12px;
+}
+
+.new-object-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #ffd66b;
+  color: #4a3a10;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.new-object-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+/* =========================================================
+   Profile page
+   ========================================================= */
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.profile-avatar {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5a4db4, #9c8fe0);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+
+.profile-hero-copy h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.profile-hero-copy p {
+  margin: 2px 0 6px;
+  color: #555;
+  font-size: 13px;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  background: #efeaff;
+  color: #5548a5;
+}
+
+.role-badge.role-admin {
+  background: #ffe9d6;
+  color: #b05a1a;
+}
+
+.role-badge.role-parent {
+  background: #e6f4ff;
+  color: #2c6a9e;
+}
+
+.profile-stats {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin-bottom: 22px;
+}
+
+.profile-stat {
+  padding: 16px;
+  border: 1px solid #e4e1ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.profile-stat span {
+  display: block;
+  color: #6a6390;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-stat strong {
+  display: block;
+  margin-top: 6px;
+  color: #2e265e;
+  font-size: 22px;
+}
+
+.profile-usage {
+  padding: 18px 20px;
+  border: 1px solid #e4e1ee;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.profile-usage h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.usage-row {
+  margin-top: 14px;
+}
+
+.usage-row-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #4a4468;
+}
+
+.usage-row.is-full .usage-row-head {
+  color: #b04a4a;
+}
+
+.usage-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #ece9f6;
+  overflow: hidden;
+}
+
+.usage-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #5a4db4, #9c8fe0);
+  transition: width 200ms ease;
+}
+
+.usage-row.is-full .usage-bar span {
+  background: #d9548a;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* =========================================================
+   Professional toolbar (shared)
+   ========================================================= */
+.toolbar-section {
+  display: grid;
+  gap: 6px;
+}
+
+.toolbar-label {
+  color: #6a6390;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.toolbar-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.toolbar-group.color-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.color-grid .color-swatch {
+  width: 100%;
+  height: 22px;
+  aspect-ratio: 1;
+}
+
+.custom-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4a4468;
+  cursor: pointer;
+}
+
+.custom-color input {
+  width: 30px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.canvas-toolbar.is-compact {
+  width: 100%;
+  padding: 8px;
+  gap: 7px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.canvas-toolbar.is-compact .toolbar-section {
+  gap: 4px;
+}
+
+.canvas-toolbar.is-compact .toolbar-label {
+  font-size: 8px;
+}
+
+.canvas-toolbar.is-compact .toolbar-group {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.canvas-toolbar.is-compact .toolbar-group.color-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.canvas-toolbar.is-compact .toolbar-tool {
+  flex-direction: column;
+  min-height: 42px;
+  gap: 2px;
+  padding: 3px 2px;
+  font-size: 8.5px;
+}
+
+.canvas-toolbar.is-compact .toolbar-tool svg {
+  width: 15px;
+  height: 15px;
+}
+
+.canvas-toolbar.is-compact .toolbar-actions button {
+  min-height: 32px;
+  font-size: 10px;
+}
+
+.canvas-toolbar.is-compact .toolbar-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 680px) {
+  .profile-hero {
+    gap: 12px;
+  }
+
+  .profile-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+  }
+
+  .profile-hero-copy h1 {
+    font-size: 21px;
+  }
+
+  .profile-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .auth-actions {
+    width: 100%;
+  }
+
+  .auth-actions .auth-action {
+    flex: 1;
+  }
+
+  .canvas-toolbar.is-compact .toolbar-group {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
