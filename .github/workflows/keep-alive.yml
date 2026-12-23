@@ -1,0 +1,23 @@
+# Pings the deployed FruitSketch API every 10 minutes so Render's free
+# instance does not spin down (which made the first page load take ~30s).
+# Set API_HEALTH_URL in the repo's Variables (Settings → Secrets and
+# variables → Actions → Variables), e.g. https://fruitsketch-api.onrender.com/health
+name: Keep API awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping API health endpoint
+        run: |
+          URL="${{ vars.API_HEALTH_URL }}"
+          if [ -z "$URL" ]; then
+            echo "API_HEALTH_URL variable is not set — skipping."
+            exit 0
+          fi
+          curl -sS -m 60 -o /dev/null -w "status=%{http_code} time=%{time_total}s\n" "$URL" || true

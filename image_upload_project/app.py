@@ -554,6 +554,15 @@ def list_contributors():
     return jsonify(ranked[:20])
 
 
+@app.route("/health", methods=["GET"])
+def health():
+    """Ultra-light endpoint for uptime monitors / keep-alive pings.
+    Does not touch MongoDB, so it answers in a few ms and keeps the free
+    Render instance from spinning down.
+    """
+    return jsonify({"status": "ok"})
+
+
 @app.route("/objects", methods=["GET"])
 def list_objects():
     ensure_default_objects()
