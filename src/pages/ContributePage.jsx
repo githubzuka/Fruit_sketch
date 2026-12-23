@@ -2,46 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   fetchObjects,
-  fetchContributors,
   createObject,
   submitDrawing,
   IMAGES_PER_DATASET,
-  DATASETS_FOR_TOP_CONTRIBUTOR,
   getMe,
   API_BASE,
 } from "../data/api";
 import { DrawingCanvas } from "../components/ContributeCanvas";
-import { objectEmoji } from "../components/ObjectArt";
-import { getSignedInUser, clearSignedInUser } from "../data/contributions";
+import { ObjectArt, objectEmoji, objectImage } from "../components/ObjectArt";
 
-function TopContributors({ contributors }) {
-  const featured = contributors.filter((c) => c.featured);
-  const board = featured.length > 0 ? featured : contributors;
-  return (
-    <section className="top-contributors" aria-labelledby="top-contributors-heading">
-      <p className="eyebrow">COMMUNITY</p>
-      <h2 id="top-contributors-heading">Top Contributors</h2>
-      <p className="contribute-explain">
-        Ranked by datasets — {IMAGES_PER_DATASET} sketches each{featured.length > 0 ? " · ✨ hand-picked by our team" : ""}.
-      </p>
-      {board.length === 0 ? (
-        <p className="contribute-empty">No top contributors yet — be the first!</p>
-      ) : (
-        <ol className="contributors-list">
-          {board.map((entry, index) => (
-            <li key={entry.name} className="contributor-row">
-              <span className="contributor-rank">{["🥇", "🥈", "🥉"][index] || index + 1}</span>
-              <span className="contributor-name">{entry.featured ? "✦ " : ""}{entry.name}</span>
-              <span className="contributor-stat">
-                {entry.datasets} dataset{entry.datasets === 1 ? "" : "s"} · {entry.total} sketches
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
-  );
-}
+/* ------------------------------------------------------------------ */
+/*  Sign-in gate                                                       */
+/* ------------------------------------------------------------------ */
 
 function AuthGate() {
   return (
@@ -59,7 +31,11 @@ function AuthGate() {
   );
 }
 
-function ObjectPicker({ objects, onPick, onAddObject, signedIn }) {
+/* ------------------------------------------------------------------ */
+/*  Object picker (grid)                                               */
+/* ------------------------------------------------------------------ */
+
+function ObjectPicker({ objects, onPick, onAddObject }) {
   const [newName, setNewName] = useState("");
   const [refFile, setRefFile] = useState(null);
   const [error, setError] = useState("");
@@ -83,23 +59,23 @@ function ObjectPicker({ objects, onPick, onAddObject, signedIn }) {
 
   return (
     <section className="contribute-draw" aria-labelledby="pick-object-heading">
-      <p className="eyebrow">PICK AN OBJECT</p>
+      <p className="eyebrow">STEP 1 · PICK AN OBJECT</p>
       <h2 id="pick-object-heading">Choose what to sketch</h2>
       <p className="contribute-explain">{IMAGES_PER_DATASET} sketches of one object = 1 dataset.</p>
+
       <ul className="contribute-fruit-grid">
         {objects.map((object) => {
           const complete = object.image_count >= IMAGES_PER_DATASET;
           return (
             <li key={object.slug} className={`contribute-fruit-card${complete ? " is-complete" : ""}`}>
-              <div className="contribute-fruit-art" aria-hidden="true">
-                {object.reference_url ? (
-                  <img src={object.reference_url} alt="" loading="lazy" />
-                ) : (
-                  <span className="object-emoji">{objectEmoji(object.slug, object.emoji)}</span>
-                )}
+              <div className={`contribute-fruit-art${objectImage(object.slug) ? " has-art" : ""}`} aria-hidden="true">
+                <ObjectArt slug={object.slug} referenceUrl={object.reference_url} emoji={object.emoji} />
               </div>
               <div className="contribute-fruit-info">
-                <strong>{objectEmoji(object.slug, object.emoji)} {object.name}</strong>
+                <strong>
+                  {objectImage(object.slug) ? null : `${objectEmoji(object.slug, object.emoji)} `}
+                  {object.name}
+                </strong>
                 <span className="contribute-count">
                   {complete ? "✅ Dataset complete!" : `🎨 ${object.image_count} / ${IMAGES_PER_DATASET} sketches`}
                 </span>
@@ -148,73 +124,21 @@ function ObjectPicker({ objects, onPick, onAddObject, signedIn }) {
   );
 }
 
-function NewObjectBox({ object, onBack, onDone }) {
+/* ------------------------------------------------------------------ */
+/*  Studio: canvas on the left, reference + actions on the right       */
+/* ------------------------------------------------------------------ */
+
+function SketchStudio({ object, onBack, onDone, isNew = false }) {
   const [status, setStatus] = useState("idle");
   const [message, setMessage] = useState("");
-  const [count, setCount] = useState(0);
-  const canvasRef = useRef(null);
-  const emoji = objectEmoji(object.slug, object.emoji);
-
-  const save = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    setStatus("saving");
-    setMessage("");
-    try {
-      const blob = await canvas.toBlob("image/png");
-      const result = await submitDrawing({ object: object.slug, blob });
-      setCount(result.object_count);
-      setStatus("done");
-      setMessage(`Saved! ${result.object_count} / ${IMAGES_PER_DATASET} for ${object.name}.`);
-      canvasRef.current?.clearCanvas();
-    } catch (err) {
-      setStatus("error");
-      setMessage(err.message);
-    }
-  };
-
-  return (
-    <section className="new-object-box" aria-labelledby="new-object-heading">
-      <div className="new-object-head">
-        <span className="new-object-badge">✨ New object added</span>
-        <h2 id="new-object-heading">{emoji} {object.name}</h2>
-        <p className="contribute-explain">
-          Your object is live for everyone! Make the first sketch for it right here.
-        </p>
-      </div>
-      <div className={`sketch-reference ${object.reference_url ? "has-photo" : ""}`}>
-        <span className="sketch-reference-label">Reference</span>
-        <div className="sketch-reference-art" aria-hidden="true">
-          {object.reference_url ? <img src={object.reference_url} alt="" /> : <span className="object-emoji sketch-emoji">{emoji}</span>}
-        </div>
-      </div>
-      <DrawingCanvas ref={canvasRef} label={`${object.name} sketch canvas`} />
-      <div className="sketch-panel-actions">
-        <button type="button" className="submit-button" onClick={save} disabled={status === "saving"}>
-          {status === "saving" ? "Uploading…" : "Contribute first sketch"}
-        </button>
-        <button type="button" className="button button-light" onClick={onBack}>Back to objects</button>
-        {message && (
-          <p className={status === "error" ? "form-error" : "submit-confirmation"} role="status">{message}</p>
-        )}
-        {count >= IMAGES_PER_DATASET && (
-          <button type="button" className="button button-primary" onClick={onDone}>Done ✓</button>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function SketchPanel({ object, onBack }) {
-  const [status, setStatus] = useState("idle");
-  const [message, setMessage] = useState("");
-  const [count, setCount] = useState(object.image_count);
+  const [count, setCount] = useState(isNew ? 0 : object.image_count);
   const [total, setTotal] = useState(null);
   const canvasRef = useRef(null);
   const canvasAnchorRef = useRef(null);
   const emoji = objectEmoji(object.slug, object.emoji);
+  const complete = count >= IMAGES_PER_DATASET;
 
-  // Land the user straight on the canvas when the panel opens.
+  // Land the user straight on the canvas when the studio opens.
   useEffect(() => {
     canvasAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
@@ -228,9 +152,9 @@ function SketchPanel({ object, onBack }) {
       const blob = await canvas.toBlob("image/png");
       const result = await submitDrawing({ object: object.slug, blob });
       setCount(result.object_count);
-      setTotal(result.contributor_total);
+      if (typeof result.contributor_total === "number") setTotal(result.contributor_total);
       setStatus("done");
-      setMessage(`Saved! ${result.object_count} / ${IMAGES_PER_DATASET} for ${object.name}.`);
+      setMessage(`Saved! ${result.object_count} / ${IMAGES_PER_DATASET} sketches for ${object.name}.`);
       canvasRef.current?.clearCanvas();
     } catch (err) {
       setStatus("error");
@@ -241,42 +165,56 @@ function SketchPanel({ object, onBack }) {
   };
 
   return (
-    <section className="contribute-sketch-panel" aria-label={`Sketch ${object.name}`}>
-      <div className="sketch-panel-head">
-        <button type="button" className="text-button" onClick={onBack}>← All objects</button>
-        <h2>{emoji} Sketch: {object.name}</h2>
-        <span className="contribute-count">{count} / {IMAGES_PER_DATASET} to a dataset</span>
-      </div>
+    <section className="contribute-studio" aria-label={`Sketch ${object.name}`}>
       <div ref={canvasAnchorRef} className="canvas-anchor" aria-hidden="true" />
-      <div className={`sketch-reference ${object.reference_url ? "has-photo" : ""}`}>
-        <span className="sketch-reference-label">Reference</span>
-        <div className="sketch-reference-art" aria-hidden="true">
-          {object.reference_url ? <img src={object.reference_url} alt="" /> : <span className="object-emoji sketch-emoji">{emoji}</span>}
+
+      <div className="studio-head">
+        <div className="studio-head-left">
+          <button type="button" className="text-button studio-back" onClick={onBack}>← All objects</button>
+          <h2>{emoji} {isNew ? "New object: " : "Sketch: "}{object.name}</h2>
+          {isNew && <p className="contribute-explain studio-sub">Your object is live for everyone — make the first sketch!</p>}
+        </div>
+        <div className="studio-progress">
+          <span className="contribute-count">{complete ? "✅ Dataset complete!" : `🎨 ${count} / ${IMAGES_PER_DATASET} sketches`}</span>
+          <div className="contribute-bar" aria-hidden="true">
+            <span style={{ width: `${Math.min(100, (count / IMAGES_PER_DATASET) * 100)}%` }} />
+          </div>
         </div>
       </div>
-      <DrawingCanvas ref={canvasRef} label={`${object.name} sketch canvas`} />
+
+      {/* Canvas on the left, drawing tools on the right */}
+      <div className="studio-body">
+        <DrawingCanvas ref={canvasRef} label={`${object.name} sketch canvas`} />
+      </div>
+
       <div className="sketch-panel-actions">
         <button type="button" className="submit-button" onClick={saveDrawing} disabled={status === "saving"}>
           {status === "saving" ? "Uploading…" : "Contribute sketch"}
         </button>
+        {complete && (
+          <button type="button" className="button button-primary" onClick={onDone}>Done ✓</button>
+        )}
         {message && (
           <p className={status === "error" ? "form-error" : "submit-confirmation"} role="status">{message}</p>
         )}
-        <p className="sketch-progress-line">🎨 Sketch {IMAGES_PER_DATASET} drawings to complete 1 dataset for {object.name}.</p>
         {total !== null && <p className="contribute-count">🏆 You've contributed {total} sketches in total!</p>}
       </div>
     </section>
   );
 }
 
-export default function ContributePage({ isSignedIn = false }) {
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
+
+export default function ContributePage({ isSignedIn = false, initialObject = null }) {
   const [me, setMe] = useState(null);
   const [checked, setChecked] = useState(false);
   const [objects, setObjects] = useState(null);
-  const [contributors, setContributors] = useState([]);
   const [selected, setSelected] = useState(null);
-  const [newObject, setNewObject] = useState(null);
+  const [isNew, setIsNew] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [autoOpened, setAutoOpened] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -287,11 +225,24 @@ export default function ContributePage({ isSignedIn = false }) {
     fetchObjects()
       .then((data) => alive && setObjects(data))
       .catch((err) => alive && setLoadError(err.message));
-    fetchContributors()
-      .then((data) => alive && setContributors(data))
-      .catch(() => { });
     return () => { alive = false; };
   }, []);
+
+  // Coming from "New Design" with a starter object -> open its studio directly.
+  const signedIn = isSignedIn && checked && me?.signedIn;
+
+  // Open the studio for the requested object (e.g. /contribute?object=apple).
+  // Objects may not exist yet in the database (fruits, flowers, ...), in which
+  // case we show the picker so the user can add it with one click.
+  useEffect(() => {
+    if (!signedIn || !objects || autoOpened || !initialObject) return;
+    const match = objects.find((item) => item.slug === initialObject);
+    if (match) {
+      setSelected(match);
+      setIsNew(false);
+    }
+    setAutoOpened(true);
+  }, [signedIn, objects, autoOpened, initialObject]);
 
   const handleAddObject = async (name, referenceFile) => {
     const created = await createObject(name, referenceFile);
@@ -299,16 +250,21 @@ export default function ContributePage({ isSignedIn = false }) {
     setObjects((current) =>
       [...current, withCount].sort((a, b) => a.name.localeCompare(b.name)),
     );
-    // Open the dedicated "new object" sketch box so the user can draw it now.
-    setSelected(null);
-    setNewObject(withCount);
+    setSelected(withCount);
+    setIsNew(true);
   };
 
   const refreshObjects = () => {
-    fetchObjects().then(setObjects).catch(() => { });
+    fetchObjects()
+      .then((data) => {
+        setObjects(data);
+        // Keep the studio in sync with the latest counts if it is still open.
+        setSelected((current) =>
+          current ? data.find((item) => item.slug === current.slug) ?? current : current,
+        );
+      })
+      .catch(() => { });
   };
-
-  const signedIn = isSignedIn && checked && me?.signedIn;
 
   return (
     <main className="page-content contribute-page">
@@ -355,23 +311,19 @@ export default function ContributePage({ isSignedIn = false }) {
         </section>
       ) : null}
 
-      {signedIn && newObject ? (
-        <NewObjectBox
-          object={newObject}
-          onBack={() => { setNewObject(null); refreshObjects(); }}
-          onDone={() => { setNewObject(null); refreshObjects(); }}
+      {signedIn && selected ? (
+        <SketchStudio
+          key={selected.slug}
+          object={selected}
+          isNew={isNew}
+          onBack={() => { setSelected(null); setIsNew(false); refreshObjects(); }}
+          onDone={() => { setSelected(null); setIsNew(false); refreshObjects(); }}
         />
       ) : null}
 
-      {signedIn && selected ? (
-        <SketchPanel object={selected} onBack={() => { setSelected(null); refreshObjects(); }} />
+      {signedIn && objects && !selected ? (
+        <ObjectPicker objects={objects} onPick={(obj) => { setSelected(obj); setIsNew(false); }} onAddObject={handleAddObject} />
       ) : null}
-
-      {signedIn && objects ? (
-        <ObjectPicker objects={objects} onPick={setSelected} onAddObject={handleAddObject} />
-      ) : null}
-
-      <TopContributors contributors={contributors} />
     </main>
   );
 }

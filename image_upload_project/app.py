@@ -150,6 +150,17 @@ def ensure_default_objects():
         objects_collection.insert_many(DEFAULT_OBJECTS)
 
 
+def ensure_indexes():
+    """Indexes that keep the hot read endpoints fast."""
+    try:
+        drawings_collection.create_index("object_slug")
+        drawings_collection.create_index("contributor_email")
+        users_collection.create_index("email", unique=True)
+        usage_collection.create_index("email", unique=True)
+    except Exception:
+        app.logger.exception("Index creation skipped")
+
+
 # Allowed image extensions
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
@@ -546,7 +557,15 @@ def list_contributors():
 @app.route("/objects", methods=["GET"])
 def list_objects():
     ensure_default_objects()
-    docs = objects_collection.find().sort("name", 1)
+    docs = list(objects_collection.find().sort("name", 1))
+    # Count sketches per object in ONE aggregation instead of one query per
+    # object (the N+1 was making /objects take ~5s on the hosted API).
+    counts = {
+        row["_id"]: row["count"]
+        for row in drawings_collection.aggregate([
+            {"$group": {"_id": "$object_slug", "count": {"$sum": 1}}}
+        ])
+    }
     return jsonify([
         {
             "id": str(doc["_id"]),
@@ -554,7 +573,7 @@ def list_objects():
             "name": doc["name"],
             "emoji": doc.get("emoji", ""),
             "reference_url": doc.get("reference_url"),
-            "image_count": drawings_collection.count_documents({"object_slug": doc["slug"]}),
+            "image_count": counts.get(doc["slug"], 0),
         }
         for doc in docs
     ])
@@ -668,6 +687,7 @@ def seed_admin():
             "role": "admin", "created_at": datetime.now(timezone.utc),
         })
     ensure_default_objects()
+    ensure_indexes()
 
 
 # Entry point for gunicorn on hosts like Render:

@@ -151,7 +151,16 @@ export default function App() {
         <Route path="/design" element={<NewDesignPage />} />
         <Route path="/parent" element={<ParentDashboardPage />} />
         <Route path="/about" element={<AboutPage />} />
-        <Route path="/contribute" element={<ContributePage isSignedIn={isSignedIn} />} />
+        <Route
+          path="/contribute"
+          element={
+            <ContributePage
+              key={location.state?.object ?? "contribute"}
+              isSignedIn={isSignedIn}
+              initialObject={location.state?.object ?? null}
+            />
+          }
+        />
         <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="/profile" element={<ProfilePage onSignOut={handleLogout} />} />
         <Route path="/choose" element={<ChoosePage />} />

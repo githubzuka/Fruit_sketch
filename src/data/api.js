@@ -27,6 +27,33 @@ export { API_BASE };
 // Session cookies so /auth/me and admin routes work.
 const FETCH_OPTS = { credentials: "include" };
 
+// A Render free-tier API sleeps after 15 min idle and its first request can
+// take 20-50s to wake. Without a timeout the whole UI would sit on the
+// skeletons that long. Abort after this and let the app fall back to its
+// cached state (signed-out) so the page is always usable.
+const FETCH_TIMEOUT_MS = 12000;
+
+function withTimeout(init = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  return {
+    init: { ...init, signal: controller.signal },
+    done: () => clearTimeout(timer),
+  };
+}
+
+async function apiFetch(url, init) {
+  const { init: timedInit, done } = withTimeout(init);
+  try {
+    return await fetch(url, timedInit);
+  } catch (err) {
+    if (err.name === "AbortError") throw new Error("The server is waking up — please try again.");
+    throw err;
+  } finally {
+    done();
+  }
+}
+
 async function handle(res) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
@@ -34,29 +61,29 @@ async function handle(res) {
 }
 
 export async function fetchObjects() {
-  return handle(await fetch(`${API_BASE}/objects`, FETCH_OPTS));
+  return handle(await apiFetch(`${API_BASE}/objects`, FETCH_OPTS));
 }
 
 export async function fetchContributors() {
-  return handle(await fetch(`${API_BASE}/contributors`, FETCH_OPTS));
+  return handle(await apiFetch(`${API_BASE}/contributors`, FETCH_OPTS));
 }
 
 export async function createObject(name, referenceFile) {
   const body = new FormData();
   body.append("name", name);
   if (referenceFile) body.append("reference", referenceFile);
-  return handle(await fetch(`${API_BASE}/objects`, { method: "POST", credentials: "include", body }));
+  return handle(await apiFetch(`${API_BASE}/objects`, { method: "POST", credentials: "include", body }));
 }
 
 export async function submitDrawing({ object, blob }) {
   const body = new FormData();
   body.append("object", object);
   body.append("image", blob, `${object}-sketch.png`);
-  return handle(await fetch(`${API_BASE}/drawings`, { method: "POST", credentials: "include", body }));
+  return handle(await apiFetch(`${API_BASE}/drawings`, { method: "POST", credentials: "include", body }));
 }
 
 export async function signUp({ name, email, password, role = "user" }) {
-  return handle(await fetch(`${API_BASE}/auth/signup`, {
+  return handle(await apiFetch(`${API_BASE}/auth/signup`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -65,7 +92,7 @@ export async function signUp({ name, email, password, role = "user" }) {
 }
 
 export async function logIn({ email, password }) {
-  return handle(await fetch(`${API_BASE}/auth/login`, {
+  return handle(await apiFetch(`${API_BASE}/auth/login`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -74,22 +101,22 @@ export async function logIn({ email, password }) {
 }
 
 export async function logOut() {
-  return handle(await fetch(`${API_BASE}/auth/logout`, { method: "POST", credentials: "include" }));
+  return handle(await apiFetch(`${API_BASE}/auth/logout`, { method: "POST", credentials: "include" }));
 }
 
 export async function fetchMe() {
-  const res = await fetch(`${API_BASE}/auth/me`, FETCH_OPTS);
+  const res = await apiFetch(`${API_BASE}/auth/me`, FETCH_OPTS);
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
   return res.json();
 }
 export const getMe = fetchMe;
 
 export async function fetchAdminOverview() {
-  return handle(await fetch(`${API_BASE}/admin/overview`, FETCH_OPTS));
+  return handle(await apiFetch(`${API_BASE}/admin/overview`, FETCH_OPTS));
 }
 
 export async function featureContributor(name, featured) {
-  return handle(await fetch(`${API_BASE}/admin/feature-contributor`, {
+  return handle(await apiFetch(`${API_BASE}/admin/feature-contributor`, {
     method: "POST", credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, featured }),
@@ -97,7 +124,7 @@ export async function featureContributor(name, featured) {
 }
 
 export async function featureImage(id, featured) {
-  return handle(await fetch(`${API_BASE}/admin/feature-image`, {
+  return handle(await apiFetch(`${API_BASE}/admin/feature-image`, {
     method: "POST", credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ id, featured }),
@@ -105,16 +132,16 @@ export async function featureImage(id, featured) {
 }
 
 export async function fetchProfile() {
-  return handle(await fetch(`${API_BASE}/profile`, FETCH_OPTS));
+  return handle(await apiFetch(`${API_BASE}/profile`, FETCH_OPTS));
 }
 
 export async function fetchDrawingUsage() {
-  return handle(await fetch(`${API_BASE}/drawings/usage`, FETCH_OPTS));
+  return handle(await apiFetch(`${API_BASE}/drawings/usage`, FETCH_OPTS));
 }
 
 /** Records one completed drawing in a mode. Throws when the limit is reached. */
 export async function recordDrawingUsage(mode) {
-  return handle(await fetch(`${API_BASE}/drawings/usage`, {
+  return handle(await apiFetch(`${API_BASE}/drawings/usage`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },

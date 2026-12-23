@@ -9,7 +9,7 @@ export default function DrawingCanvas({
   title = "Your drawing space",
   mode,
   fruit,
-  onStrokeCountChange = () => {},
+  onStrokeCountChange = () => { },
   children,
 }) {
   const canvasRef = useRef(null);

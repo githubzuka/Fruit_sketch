@@ -27,16 +27,16 @@ export default function NewDesignPage() {
           {FRUITS.map((fruit) => (
             <Link
               key={fruit.id}
-              to="/"
-              state={{ fruit: fruit.name }}
+              to={`/contribute?object=${fruit.id}`}
+              state={{ object: fruit.id }}
               className={`template-card tone-${fruit.tone}`}
             >
-              <span className="template-tag">Drawing starter</span>
+              <span className="template-tag">Sketch this object</span>
               <span className="template-illustration">
                 <fruit.Art />
               </span>
               <span className="template-name">{fruit.name}</span>
-              <span className="template-link">Open canvas <span aria-hidden="true">↗</span></span>
+              <span className="template-link">Open studio <span aria-hidden="true">↗</span></span>
             </Link>
           ))}
         </div>
@@ -48,7 +48,7 @@ export default function NewDesignPage() {
           <h2>Make it yours</h2>
           <p>Use the pen, pick your favorite color, and save your finished sketch as a PNG.</p>
         </div>
-        <Link to="/" className="text-link">Open canvas <span aria-hidden="true">→</span></Link>
+        <Link to="/contribute" className="text-link">Open studio <span aria-hidden="true">→</span></Link>
       </section>
     </main>
   );

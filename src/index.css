@@ -2234,6 +2234,29 @@ input:focus-visible {
   object-fit: cover;
 }
 
+/* Extracted line-art sketches keep their full composition (no cropping). */
+.contribute-fruit-art.has-art picture {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.contribute-fruit-art.has-art img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .contribute-fruit-art.has-art img {
+    width: 54px;
+    height: 54px;
+  }
+}
+
 .sketch-reference.has-photo .sketch-reference-art img {
   width: 72px;
   height: 72px;
@@ -4055,5 +4078,169 @@ input:focus-visible {
   .choose-card {
     min-height: 180px;
     padding: 18px;
+  }
+}
+
+
+/* =========================================================
+   Contribute studio (canvas left · tools right)
+   ========================================================= */
+.contribute-studio {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 22px 26px;
+  border: 1px solid #e4e1ee;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(50, 40, 100, 0.06);
+}
+
+.studio-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.studio-head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.studio-back {
+  align-self: flex-start;
+  margin-bottom: 2px;
+}
+
+.studio-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #23203a;
+}
+
+.studio-sub {
+  margin: 2px 0 0;
+}
+
+.studio-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+  padding: 10px 14px;
+  border: 1px solid #ece9f6;
+  border-radius: 12px;
+  background: #faf9fd;
+}
+
+.studio-body .contribute-canvas-wrap {
+  align-items: flex-start;
+}
+
+.contribute-studio .contribute-canvas-area {
+  min-height: 480px;
+  height: min(62vh, 560px);
+  border: 1px solid #ddd8ec;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.contribute-studio .canvas-toolbar {
+  width: 210px;
+  flex: 0 0 210px;
+  padding: 14px;
+  border: 1px solid #e4e1ee;
+  border-radius: 14px;
+  background: #faf9fd;
+  box-shadow: none;
+}
+
+.contribute-studio .sketch-panel-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #efeef5;
+}
+
+@media (max-width: 760px) {
+  .contribute-studio {
+    padding: 16px 14px;
+  }
+
+  .contribute-studio .contribute-canvas-wrap {
+    flex-direction: column;
+  }
+
+  .contribute-studio .contribute-canvas-area {
+    min-height: 320px;
+    height: 46vh;
+    width: 100%;
+  }
+
+  .contribute-studio .canvas-toolbar {
+    width: 100%;
+    flex: 1 1 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .studio-progress {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+
+/* Contribute studio: single-column tools panel (fits the 210px sidebar) */
+.contribute-studio .canvas-toolbar .toolbar-group {
+  grid-template-columns: 1fr;
+}
+
+.contribute-studio .canvas-toolbar .toolbar-tool {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.contribute-studio .canvas-toolbar .toolbar-group.color-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.contribute-studio .canvas-toolbar .toolbar-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.contribute-studio .canvas-toolbar .toolbar-actions button {
+  flex-direction: column;
+  gap: 3px;
+  min-height: 46px;
+}
+
+@media (max-width: 760px) {
+  .contribute-studio .canvas-toolbar .toolbar-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1 1 160px;
+  }
+
+  .contribute-studio .canvas-toolbar .toolbar-tool {
+    justify-content: center;
+  }
+
+  .contribute-studio .canvas-toolbar .toolbar-group.color-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .contribute-studio .canvas-toolbar .toolbar-actions {
+    flex: 1 1 180px;
   }
 }

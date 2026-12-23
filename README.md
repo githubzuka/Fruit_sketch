@@ -54,20 +54,36 @@ npm run preview
 
 Sign-in, sign-up, contributions and the leaderboard are powered by the Flask + MongoDB backend in `image_upload_project/` — see that folder's README to start it.
 
-## Fruit artwork
+## Artwork
 
-All fruit illustrations are **extracted from `FruitSketch_Dataset`**, not drawn
-inline. `scripts/extract_fruit_assets.py` picks one representative sketch per
-fruit and writes 256×256 PNG + WebP files with transparent backgrounds into
-`src/assets/fruits/`. The UI renders them through `<picture>` (WebP first, PNG
-fallback) via `src/components/FruitArt.jsx`. Re-run it if the dataset changes.
+All illustrations are **extracted from QuickDraw bitmaps** (hand-drawn
+sketches), not drawn inline:
+
+- `scripts/extract_fruit_assets.py` picks one representative sketch per fruit
+  from `FruitSketch_Dataset/` and writes 256×256 PNG + WebP into
+  `src/assets/fruits/`. The drawing screens render them via
+  `src/components/FruitArt.jsx`.
+- `scripts/extract_object_assets.py` does the same for **every Contribute
+  object** (fruits, ice cream, carrot, flower, car, house, tree, bird, cake,
+  fish, pizza, hamburger, bus, ...), writing into `src/assets/objects/`. It
+  uses the fruit picks plus hand-verified sketches from QuickDraw categories
+  downloaded on demand into `FruitSketch_Dataset/_extra/`. The Contribute
+  cards render them via `src/components/ObjectArt.jsx`.
+- The header/footer/auth logo and the favicons are generated from the extracted
+  apple sketch (`Logo.jsx`, `scripts/make_favicons.py`,
+  `scripts/make_og_image.py`) — there are no hand-drawn SVG logos.
+
+Both extractors render through `<picture>` (WebP first, PNG fallback) on a
+transparent background in the site's indigo palette. Re-run them if the
+dataset changes.
 
 ## Project layout
 
 ```text
 src/
   assets/fruits/  Extracted fruit sketch images (PNG + WebP)
-  components/     Header, logo, fruit art, pickers, drawing canvas
+  assets/objects/ Extracted sketches for every Contribute object (PNG + WebP)
+  components/     Header, logo, fruit art, object art, pickers, drawing canvas
   data/           Fruit metadata and API client
   pages/          Drawing, fruit library, templates, dashboard, auth screens
   seo/meta.js     Per-route title, description, canonical and JSON-LD
