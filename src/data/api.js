@@ -82,12 +82,12 @@ export async function submitDrawing({ object, blob }) {
   return handle(await apiFetch(`${API_BASE}/drawings`, { method: "POST", credentials: "include", body }));
 }
 
-export async function signUp({ name, email, password, role = "user" }) {
+export async function signUp({ name, email, password, role = "user", childEmail = "" }) {
   return handle(await apiFetch(`${API_BASE}/auth/signup`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, email, password, role }),
+    body: JSON.stringify({ name, email, password, role, child_email: childEmail }),
   }));
 }
 

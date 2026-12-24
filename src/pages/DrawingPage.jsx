@@ -5,6 +5,7 @@ import FruitPicker from "../components/FruitPicker";
 import ModePicker from "../components/ModePicker";
 import { DRAWING_MODES, FRUITS } from "../data/fruits";
 import { fetchDrawingUsage, recordDrawingUsage } from "../data/api";
+import { GUEST_DRAW_LIMIT, getGuestDraws, addGuestDraw } from "../data/guestTrial";
 
 function randomFruit() {
   return FRUITS[Math.floor(Math.random() * FRUITS.length)];
@@ -66,6 +67,9 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
   const [usage, setUsage] = useState(null);
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [guestDraws, setGuestDraws] = useState(getGuestDraws);
+  const guestRemaining = Math.max(0, GUEST_DRAW_LIMIT - guestDraws);
+  const guestLimitReached = !isSignedIn && guestRemaining <= 0;
 
   // Load the signed-in user's drawing allowance from the database.
   useEffect(() => {
@@ -92,7 +96,14 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
 
   const handleSubmit = async () => {
     if (!isSignedIn) {
-      onRequireAuth?.();
+      // Guest trial: allow 3 drawings, then ask them to create an account.
+      if (guestRemaining <= 0) {
+        onRequireAuth?.();
+        return;
+      }
+      const next = addGuestDraw();
+      setGuestDraws(next);
+      setSubmitted(true);
       return;
     }
     setSubmitting(true);
@@ -133,21 +144,22 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
   const article = selectedFruit && /^[aeiou]/i.test(selectedFruit.name) ? "an" : "a";
   const canvasTitle = selectedFruit ? `${selectedFruit.name} drawing` : "Fruit drawing";
 
-  if (!isSignedIn) {
+  if (guestLimitReached && !isSignedIn) {
     return (
       <main className="page-content sketch-page">
         <h1 className="visually-hidden">FruitSketch — Draw Fruit Sketches Online</h1>
         <section className="auth-gate-card">
           <div className="gate-icon" aria-hidden="true">🎨</div>
-          <h2>Sign up to start drawing</h2>
+          <h2>You&apos;ve tried {GUEST_DRAW_LIMIT} drawings — lovely work!</h2>
           <p>
-            Create a free account to draw in any mode, keep track of your sketches,
-            and contribute to the dataset.
+            Create a free account to keep drawing in every mode, save your sketches
+            to your profile, and contribute to the dataset.
           </p>
           <div className="contribute-auth-actions">
             <Link to="/signup" className="button button-primary">Create account</Link>
             <Link to="/login" className="button button-secondary">Sign in</Link>
           </div>
+          <p className="guest-trial-note">Free forever · no card needed</p>
         </section>
       </main>
     );
@@ -157,6 +169,12 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
     <main className="page-content sketch-page">
       <h1 className="visually-hidden">FruitSketch — Draw Fruit Sketches Online</h1>
       {submitted && <Confetti />}
+      {!isSignedIn && (
+        <div className="guest-trial-banner" role="status">
+          <span>✨ Free trial: <strong>{guestRemaining}</strong> of {GUEST_DRAW_LIMIT} drawings left</span>
+          <Link to="/signup" className="guest-trial-cta">Sign up to unlock everything →</Link>
+        </div>
+      )}
       <div className="sketch-layout">
         {step === "draw" && selectedFruit && modeDetails ? (
           <DrawingCanvas
@@ -190,8 +208,43 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
                 </button>
                 {submitted && (
                   <p className="submit-confirmation" role="status">
-                    Saved to your account. {modeRemaining !== null ? `${modeRemaining} drawing${modeRemaining === 1 ? "" : "s"} left in this mode.` : ""}
+                    {isSignedIn
+                      ? `Saved to your account. ${modeRemaining !== null ? `${modeRemaining} drawing${modeRemaining === 1 ? "" : "s"} left in this mode.` : ""}`
+                      : `Nice drawing! ${guestRemaining} free ${guestRemaining === 1 ? "drawing" : "drawings"} left — sign up to save your work.`}
                   </p>
+                )}
+                {!isSignedIn && submitted && guestRemaining > 0 && (
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => {
+                      if (mode === "bonus") {
+                        surpriseAgain();
+                      } else {
+                        changeFruit();
+                      }
+                    }}
+                  >
+                    Draw another ({guestRemaining} left)
+                  </button>
+                )}
+                {!isSignedIn && submitted && (
+                  <Link to="/signup" className="button button-primary">Save my work — sign up</Link>
+                )}
+                {isSignedIn && submitted && !modeFull && (
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => {
+                      if (mode === "bonus") {
+                        surpriseAgain();
+                      } else {
+                        changeFruit();
+                      }
+                    }}
+                  >
+                    Draw another
+                  </button>
                 )}
                 {submitError && <p className="form-error" role="alert">{submitError}</p>}
               </div>

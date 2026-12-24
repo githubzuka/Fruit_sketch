@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { signUp, logIn } from "../data/api";
 import Logo from "../components/Logo";
+import MathCaptcha from "../components/MathCaptcha";
+import BackHomeLink from "../components/BackHomeLink";
 
 const ROLES = [
   { id: "user", label: "Artist", emoji: "🎨", hint: "I want to draw & contribute" },
@@ -13,6 +15,7 @@ export default function AuthPage({ mode = "login", onAuthSuccess }) {
   const [role, setRole] = useState("user");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [captchaOk, setCaptchaOk] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -21,6 +24,17 @@ export default function AuthPage({ mode = "login", onAuthSuccess }) {
     const name = String(formData.get("name") || "").trim();
     const email = String(formData.get("email") || "").trim().toLowerCase();
     const password = String(formData.get("password") || "");
+    const childEmail = String(formData.get("childEmail") || "").trim().toLowerCase();
+
+    if (!captchaOk) {
+      setError("Please solve the human check before continuing.");
+      return;
+    }
+
+    if (isSignup && role === "parent" && !childEmail) {
+      setError("Please add your child's email address.");
+      return;
+    }
 
     if (isSignup && formData.get("password") !== formData.get("confirmPassword")) {
       setError("Those passwords don't match. Please try again.");
@@ -30,11 +44,12 @@ export default function AuthPage({ mode = "login", onAuthSuccess }) {
     setBusy(true);
     try {
       const user = isSignup
-        ? await signUp({ name, email, password, role })
+        ? await signUp({ name, email, password, role, childEmail: role === "parent" ? childEmail : "" })
         : await logIn({ email, password });
       if (onAuthSuccess) onAuthSuccess(user);
     } catch (err) {
       setError(err.message);
+      setCaptchaOk(false);
     } finally {
       setBusy(false);
     }
@@ -86,6 +101,18 @@ export default function AuthPage({ mode = "login", onAuthSuccess }) {
             <span>Email address</span>
             <input name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
           </label>
+          {isSignup && role === "parent" && (
+            <label className="form-field">
+              <span>Child's email address</span>
+              <input
+                name="childEmail"
+                type="email"
+                autoComplete="off"
+                placeholder="yourchild@example.com"
+                required
+              />
+            </label>
+          )}
           <label className="form-field">
             <span>Password</span>
             <input name="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} minLength={8} placeholder="At least 8 characters" required />
@@ -96,6 +123,9 @@ export default function AuthPage({ mode = "login", onAuthSuccess }) {
               <input name="confirmPassword" type="password" autoComplete="new-password" minLength={8} placeholder="Type your password again" required />
             </label>
           )}
+
+          <MathCaptcha verified={captchaOk} onVerify={setCaptchaOk} onChange={setCaptchaOk} />
+
           {error && <p className="form-error" role="alert">{error}</p>}
           <button type="submit" className="button button-primary auth-submit" disabled={busy}>
             {busy ? "Please wait…" : isSignup ? (role === "parent" ? "Create parent account 👨‍👩‍👧" : "Create account 🎨") : "Sign in"} <span aria-hidden="true">→</span>
@@ -110,7 +140,7 @@ export default function AuthPage({ mode = "login", onAuthSuccess }) {
           One account per email — duplicates are blocked automatically. Passwords are hashed, never saved as plain text.
         </p>
       </section>
-      <Link to="/" className="auth-back">← Back to drawing</Link>
+      <BackHomeLink />
     </main>
   );
 }

@@ -160,7 +160,8 @@ export default function DrawingCanvas({
   // Keyboard shortcuts: Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo, P/B/M/S/E tools
   useEffect(() => {
     const onKey = (event) => {
-      if (event.target.tagName === "INPUT") return;
+      const tag = event.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       const lower = event.key.toLowerCase();
       if ((event.ctrlKey || event.metaKey) && lower === "z") {
         event.preventDefault();

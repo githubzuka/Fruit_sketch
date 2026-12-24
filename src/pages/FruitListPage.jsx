@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FRUITS } from "../data/fruits";
 import { ArrowIcon } from "../components/Icons";
+import BackHomeLink from "../components/BackHomeLink";
 
 export default function FruitListPage() {
   const [query, setQuery] = useState("");
@@ -12,6 +13,7 @@ export default function FruitListPage() {
 
   return (
     <main className="page-content inner-page">
+      <BackHomeLink />
       <section className="page-intro">
         <p className="eyebrow">PICK YOUR INSPIRATION</p>
         <div className="page-intro-row">

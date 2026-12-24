@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { EnvelopeIcon, InfoIcon, BrushIcon } from "../components/Icons";
+import BackHomeLink from "../components/BackHomeLink";
 
 export default function ContactPage() {
   return (
     <main className="page-content inner-page">
+      <BackHomeLink />
       <section className="page-intro">
         <p className="eyebrow">WE WOULD LOVE TO HEAR FROM YOU</p>
         <h1>Contact Us</h1>

@@ -5,6 +5,7 @@ import {
   featureContributor,
   featureImage,
 } from "../data/api";
+import BackHomeLink from "../components/BackHomeLink";
 
 const TABS = [
   { id: "users", label: "Users" },
@@ -63,6 +64,7 @@ export default function AdminDashboardPage() {
   if (error) {
     return (
       <main className="page-content admin-page">
+        <BackHomeLink />
         <section className="contribute-signup-gate">
           <h2>{error.includes("Admin") ? "Admin access only" : "Dashboard unavailable"}</h2>
           <p className="contribute-explain">
@@ -86,6 +88,7 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="page-content admin-page">
+      <BackHomeLink />
       <div className="admin-hero">
         <h1>Admin dashboard</h1>
         <p className="admin-totals">

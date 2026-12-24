@@ -45,13 +45,24 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)  # for s
 # Maximum upload size: 5 MB
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
-# Session cookies. In production the frontend and the API can live on
-# different sites, so the cookie must be SameSite=None + Secure to be sent
-# cross-site.
-_is_https = any(o.startswith("https://") for o in _extra_origins) or os.getenv("FLASK_ENV") == "production"
+# Session cookies. The frontend (port 5173) and the API (port 5000) are
+# different origins even on localhost, so the cookie is sent cross-origin:
+# it must be SameSite=None + Secure. Browsers treat http://localhost as a
+# secure context, so this works for local dev too; in production both sides
+# are HTTPS. Requests that arrive over plain HTTP (e.g. a script calling
+# http://localhost:5000 directly) get a non-Secure cookie instead, because
+# HTTP clients refuse to send a Secure cookie over an http:// URL.
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "None" if _is_https else "Lax"
-app.config["SESSION_COOKIE_SECURE"] = _is_https
+app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_SECURE"] = True
+
+
+@app.after_request
+def _cookie_matches_scheme(response):
+    cookie = response.headers.get("Set-Cookie")
+    if cookie and "session=" in cookie and not request.is_secure:
+        response.headers["Set-Cookie"] = cookie.replace("; Secure", "")
+    return response
 
 # Connect Cloudinary
 cloudinary.config(
@@ -134,20 +145,27 @@ def current_user():
     return users_collection.find_one({"email": email.lower()})
 
 DEFAULT_OBJECTS = [
-    {"slug": "ice-cream", "name": "Ice Cream", "emoji": "🍦"},
-    {"slug": "vegetable", "name": "Vegetable", "emoji": "🥕"},
+    {"slug": "apple", "name": "Apple", "emoji": "🍎"},
+    {"slug": "banana", "name": "Banana", "emoji": "🍌"},
+    {"slug": "carrot", "name": "Carrot", "emoji": "🥕"},
+    {"slug": "fish", "name": "Fish", "emoji": "🐠"},
     {"slug": "flower", "name": "Flower", "emoji": "🌸"},
-    {"slug": "car", "name": "Car", "emoji": "🚗"},
-    {"slug": "house", "name": "House", "emoji": "🏠"},
-    {"slug": "tree", "name": "Tree", "emoji": "🌳"},
-    {"slug": "bird", "name": "Bird", "emoji": "🐦"},
-    {"slug": "cupcake", "name": "Cupcake", "emoji": "🧁"},
 ]
+
+_defaults_ensured = False
 
 
 def ensure_default_objects():
-    if objects_collection.count_documents({}) == 0:
-        objects_collection.insert_many(DEFAULT_OBJECTS)
+    global _defaults_ensured
+    if _defaults_ensured:
+        return
+    for obj in DEFAULT_OBJECTS:
+        objects_collection.update_one(
+            {"slug": obj["slug"]},
+            {"$setOnInsert": obj},
+            upsert=True,
+        )
+    _defaults_ensured = True
 
 
 def ensure_indexes():
@@ -248,6 +266,16 @@ def auth_signup():
     if role not in ("user", "parent"):
         role = "user"
 
+    # Parents must link to their child's account by email.
+    child_email = str(data.get("child_email", "")).strip().lower()
+    if role == "parent":
+        if not child_email:
+            return jsonify({"error": "Please add your child's email address"}), 400
+        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", child_email):
+            return jsonify({"error": "Enter a valid child email address"}), 400
+        if child_email == email:
+            return jsonify({"error": "Child email must be different from your own"}), 400
+
     doc = {
         "name": name,
         "email": email,
@@ -255,9 +283,14 @@ def auth_signup():
         "role": role,
         "created_at": datetime.now(timezone.utc),
     }
+    if role == "parent":
+        doc["child_email"] = child_email
     users_collection.insert_one(doc)
     session["user_email"] = email
-    return jsonify({"message": "Account created", "name": name, "email": email, "role": role}), 201
+    payload = {"message": "Account created", "name": name, "email": email, "role": role}
+    if role == "parent":
+        payload["child_email"] = child_email
+    return jsonify(payload), 201
 
 
 @app.route("/auth/login", methods=["POST"])
@@ -271,7 +304,10 @@ def auth_login():
         return jsonify({"error": "Wrong email or password"}), 401
 
     session["user_email"] = email
-    return jsonify({"message": "Signed in", "name": user["name"], "email": email, "role": user.get("role", "user")})
+    payload = {"message": "Signed in", "name": user["name"], "email": email, "role": user.get("role", "user")}
+    if user.get("role") == "parent":
+        payload["child_email"] = user.get("child_email", "")
+    return jsonify(payload)
 
 
 @app.route("/auth/logout", methods=["POST"])
@@ -285,7 +321,10 @@ def auth_me():
     user = current_user()
     if not user:
         return jsonify({"signedIn": False}), 200
-    return jsonify({"signedIn": True, "name": user["name"], "email": user["email"], "role": user.get("role", "user")})
+    payload = {"signedIn": True, "name": user["name"], "email": user["email"], "role": user.get("role", "user")}
+    if user.get("role") == "parent":
+        payload["child_email"] = user.get("child_email", "")
+    return jsonify(payload)
 
 
 def usage_doc_for(email: str) -> dict:

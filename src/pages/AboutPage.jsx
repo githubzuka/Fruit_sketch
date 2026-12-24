@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { BullseyeIcon, ShieldIcon, StarIcon } from "../components/Icons";
+import BackHomeLink from "../components/BackHomeLink";
 
 export default function AboutPage() {
   const steps = [
@@ -33,6 +34,7 @@ export default function AboutPage() {
 
   return (
     <main className="page-content inner-page">
+      <BackHomeLink />
       <section className="page-intro">
         <p className="eyebrow">LEARN THROUGH DRAWING</p>
         <h1>About Us</h1>

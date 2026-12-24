@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { FRUITS } from "../data/fruits";
+import BackHomeLink from "../components/BackHomeLink";
 
 export default function NewDesignPage() {
   return (
     <main className="page-content inner-page">
+      <BackHomeLink />
       <section className="page-intro">
         <p className="eyebrow">A FRESH PAGE, A FRESH IDEA</p>
         <div className="page-intro-row">

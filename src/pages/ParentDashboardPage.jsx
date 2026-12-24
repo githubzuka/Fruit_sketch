@@ -1,4 +1,7 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { fetchMe } from "../data/api";
+import BackHomeLink from "../components/BackHomeLink";
 
 const STATS = [
   { label: "Stars earned", value: "12 ⭐" },
@@ -7,8 +10,19 @@ const STATS = [
 ];
 
 export default function ParentDashboardPage() {
+  const [me, setMe] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetchMe()
+      .then((data) => alive && setMe(data))
+      .catch(() => { });
+    return () => { alive = false; };
+  }, []);
+
   return (
     <main className="page-content inner-page">
+      <BackHomeLink />
       <section className="page-intro">
         <p className="eyebrow">A LITTLE PROGRESS, EVERY DAY</p>
         <div className="page-intro-row">
@@ -19,6 +33,16 @@ export default function ParentDashboardPage() {
           <Link to="/" className="button button-primary">Back to drawing</Link>
         </div>
       </section>
+
+      {me?.child_email && (
+        <section className="dashboard-card parent-link-card" aria-label="Linked child account">
+          <h2>Linked child account</h2>
+          <p>
+            You're following <strong>{me.child_email}</strong>. Ask your child to sign in
+            with this email so their drawings and sketches appear on their account.
+          </p>
+        </section>
+      )}
 
       <section className="dashboard-grid" aria-label="Learning overview">
         {STATS.map((stat) => (

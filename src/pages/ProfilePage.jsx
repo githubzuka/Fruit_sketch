@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchProfile } from "../data/api";
 import { DRAWING_MODES } from "../data/fruits";
+import BackHomeLink from "../components/BackHomeLink";
 
 const MODE_LABELS = Object.fromEntries(DRAWING_MODES.map((m) => [m.id, m.label]));
 const MODE_EMOJI = Object.fromEntries(DRAWING_MODES.map((m) => [m.id, m.emoji]));
@@ -37,6 +38,7 @@ export default function ProfilePage({ onSignOut }) {
   if (error) {
     return (
       <main className="page-content inner-page">
+        <BackHomeLink />
         <section className="page-intro">
           <p className="eyebrow">MY ACCOUNT</p>
           <h1>Profile</h1>
@@ -57,6 +59,7 @@ export default function ProfilePage({ onSignOut }) {
   if (!profile.signedIn) {
     return (
       <main className="page-content inner-page">
+        <BackHomeLink />
         <section className="page-intro">
           <p className="eyebrow">MY ACCOUNT</p>
           <h1>You’re not signed in</h1>
@@ -74,6 +77,7 @@ export default function ProfilePage({ onSignOut }) {
 
   return (
     <main className="page-content inner-page profile-page">
+      <BackHomeLink />
       <section className="profile-hero">
         <span className="profile-avatar" aria-hidden="true">{profile.name.slice(0, 1).toUpperCase()}</span>
         <div className="profile-hero-copy">

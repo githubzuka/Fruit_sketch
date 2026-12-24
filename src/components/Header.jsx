@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { PlusIcon, BasketIcon, EaselIcon, PersonIcon, BrushIcon, InfoIcon, EnvelopeIcon, ChevronDownIcon, HouseIcon, MenuIcon, CloseIcon } from "./Icons";
 import Logo from "./Logo";
+import { DRAWING_MODES } from "../data/fruits";
 
 const NAV_ITEMS = [
   { id: "home", to: "/", label: "Home", icon: <HouseIcon /> },
@@ -41,6 +42,8 @@ function useDropdown() {
 
 export default function Header({
   activeNav = "new-drawing",
+  mode = null,
+  onModeChange = () => { },
   onNavigate = () => { },
   childName = "",
   isSignedIn = false,
@@ -107,6 +110,8 @@ export default function Header({
               state={item.id === "new-drawing" ? { startNew: true } : undefined}
               className={item.id === activeNav ? "nav-tile is-active" : "nav-tile"}
               aria-current={item.id === activeNav ? "page" : undefined}
+              aria-label={item.label}
+              title={item.label}
               onClick={() => handleNavClick(item.id)}
             >
               <span className="nav-tile-icon" aria-hidden="true">{item.icon}</span>
@@ -114,6 +119,26 @@ export default function Header({
             </Link>
           ))}
         </nav>
+
+        <div className="header-mode-switch" role="group" aria-label="Switch drawing mode">
+          <span className="header-mode-label">Mode</span>
+          <div className="header-mode-pills">
+            {DRAWING_MODES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`mode-pill${mode === item.id ? " is-active" : ""}`}
+                aria-pressed={mode === item.id}
+                aria-label={`${item.label} mode`}
+                onClick={() => { closeMenu(); onModeChange(item.id); }}
+                title={`${item.label} — ${item.hint}`}
+              >
+                <span aria-hidden="true">{item.emoji}</span>
+                <span className="mode-pill-label">{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="header-right">
           <nav className="header-links" aria-label="About, contact and contribute">

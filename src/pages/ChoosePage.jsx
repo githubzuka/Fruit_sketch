@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchProfile } from "../data/api";
+import BackHomeLink from "../components/BackHomeLink";
 
 /**
  * Post-login landing: a signed-in user chooses whether to draw in a mode
@@ -22,6 +23,7 @@ export default function ChoosePage() {
 
   return (
     <main className="page-content inner-page choose-page">
+      <BackHomeLink />
       <section className="page-intro choose-intro">
         <p className="eyebrow">WELCOME{name ? `, ${name.toUpperCase()}` : ""}</p>
         <h1>What would you like to do today?</h1>
