@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DownloadIcon } from "./Icons";
 import Toolbar from "./Toolbar";
+import MatchPopup from "./MatchPopup";
 import { createStroke, drawStroke } from "./drawingEngine";
 
 const INITIAL_COLOR = "#263238";
@@ -9,6 +10,7 @@ export default function DrawingCanvas({
   title = "Your drawing space",
   mode,
   fruit,
+  submitted = false,
   onStrokeCountChange = () => { },
   children,
 }) {
@@ -27,6 +29,13 @@ export default function DrawingCanvas({
   const [toast, setToast] = useState("");
   const [saved, setSaved] = useState(false);
   const toastTimer = useRef(null);
+  const [checking, setChecking] = useState(false);
+
+  // The score card opens on Submit or Guess, and closes when the drawing changes.
+  useEffect(() => setChecking(false), [strokes]);
+  useEffect(() => {
+    if (submitted) setChecking(true);
+  }, [submitted]);
 
   const showToast = (message) => {
     setToast(message);
@@ -187,7 +196,8 @@ export default function DrawingCanvas({
 
   return (
     <section className="drawing-card" aria-label={title}>
-      <div className="canvas-area">
+      <div className="canvas-area" style={{ position: "relative" }}>
+        {checking && <MatchPopup canvasRef={canvasRef} target={fruit.name} onClose={() => setChecking(false)} />}
         <canvas
           ref={canvasRef}
           className={`drawing-surface ${tool === "eraser" ? "is-erasing" : ""}`}
@@ -249,6 +259,11 @@ export default function DrawingCanvas({
         <div className="canvas-actions">
           <button type="button" className="save-button" onClick={savePng} disabled={!strokes.length}>
             <DownloadIcon /> {saved ? "Saved ✓" : "Save PNG"}
+          </button>
+        </div>
+        <div className="submit-panel">
+          <button type="button" className="submit-button" disabled={!strokes.length} onClick={() => setChecking(true)}>
+            🤖 Guess my drawing
           </button>
         </div>
         {children}

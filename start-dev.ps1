@@ -60,6 +60,15 @@ if ($ready) {
     }
 }
 
+# Check that the AI model loads, and show why if it doesn't.
+try {
+    Invoke-WebRequest "http://127.0.0.1:5000/predict/health" -UseBasicParsing -TimeoutSec 30 | Out-Null
+    Write-Host "    AI model is ready" -ForegroundColor Green
+} catch {
+    Write-Host "    AI is NOT working: $($_.Exception.Message) $($_.ErrorDetails.Message)" -ForegroundColor Red
+    Write-Host "    Stop any old backend on port 5000, install image_upload_project\requirements.txt and retry." -ForegroundColor Red
+}
+
 # ---- 2. Frontend ----------------------------------------------------------
 Write-Host "==> Starting FruitSketch frontend on http://localhost:5173" -ForegroundColor Cyan
 Write-Host "    Press Ctrl+C to stop the frontend. The backend keeps running; stop it with:"

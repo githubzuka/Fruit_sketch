@@ -12,6 +12,7 @@ import cloudinary
 import cloudinary.uploader
 from datetime import datetime, timezone
 from bson import ObjectId
+from predict import predict_bp
 
 # Always resolve .env next to this file, regardless of the working directory.
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
@@ -40,6 +41,7 @@ ALLOWED_ORIGINS = [
     *_extra_origins,
 ]
 CORS(app, origins=ALLOWED_ORIGINS, supports_credentials=True)
+app.register_blueprint(predict_bp)
 app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)  # for session auth
 
 # Maximum upload size: 5 MB
