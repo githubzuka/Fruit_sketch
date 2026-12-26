@@ -181,6 +181,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
             title={canvasTitle}
             mode={mode}
             fruit={selectedFruit}
+            submitted={submitted}
             onStrokeCountChange={handleStrokeCountChange}
           >
             {modeLimit !== null && (

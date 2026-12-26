@@ -13,6 +13,13 @@ export default defineConfig({
     port: Number(process.env.PORT) || 5173,
     strictPort: false,
     allowedHosts: true,
+    // The browser calls /api on the page's own address; Vite passes it to Flask.
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:5000",
+        rewrite: (path) => path.replace(/^\/api/, ""),
+      },
+    },
   },
   preview: {
     host: isHosted ? "0.0.0.0" : "127.0.0.1",

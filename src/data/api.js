@@ -19,7 +19,7 @@ function resolveApiUrl(raw) {
 const RAW_API_URL =
   resolveApiUrl(import.meta.env.VITE_API_URL) ??
   resolveApiUrl(import.meta.env.REACT_APP_API_URL) ??
-  (import.meta.env.PROD ? "/api" : "http://localhost:5000");
+  "/api";
 const API_BASE = RAW_API_URL;
 
 export { API_BASE };
@@ -48,7 +48,7 @@ async function apiFetch(url, init) {
     return await fetch(url, timedInit);
   } catch (err) {
     if (err.name === "AbortError") throw new Error("The server is waking up — please try again.");
-    throw err;
+    throw new Error("Can’t reach the server. Check that the backend is running.");
   } finally {
     done();
   }
@@ -56,7 +56,10 @@ async function apiFetch(url, init) {
 
 async function handle(res) {
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) {
+    const down = res.status >= 500 ? "Can’t reach the server. Check that the backend is running." : null;
+    throw new Error(data.error || down || `Request failed (${res.status})`);
+  }
   return data;
 }
 
@@ -80,6 +83,12 @@ export async function submitDrawing({ object, blob }) {
   body.append("object", object);
   body.append("image", blob, `${object}-sketch.png`);
   return handle(await apiFetch(`${API_BASE}/drawings`, { method: "POST", credentials: "include", body }));
+}
+
+export async function predictSketch(blob) {
+  const body = new FormData();
+  body.append("image", blob, "sketch.png");
+  return handle(await apiFetch(`${API_BASE}/predict`, { method: "POST", credentials: "include", body }));
 }
 
 export async function signUp({ name, email, password, role = "user", childEmail = "" }) {
