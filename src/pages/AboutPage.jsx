@@ -6,30 +6,30 @@ export default function AboutPage() {
   const steps = [
     {
       step: "Step 1",
-      title: "Choose your mode",
-      text: "Pick Training to draw along with a picture, Test to draw from memory, or Surprise to get a mystery fruit.",
+      title: "Choose your learning mode",
+      text: "Pick Training to follow a real colorful fruit photo with step-by-step tips, Test to draw from memory, or Surprise for a fun mystery challenge.",
     },
     {
       step: "Step 2",
-      title: "Pick a fruit",
-      text: "Browse the fruit library and choose the one you would like to sketch today.",
+      title: "Pick a real colorful fruit",
+      text: "Browse vibrant real fruit pictures — from juicy apples and bananas to watermelons — and pick the one you want to learn today.",
     },
     {
       step: "Step 3",
-      title: "Start drawing",
-      text: "Use the drawing tools — brush, eraser, and colour palette — to sketch the fruit on your canvas.",
+      title: "Draw with fun kid-friendly tools",
+      text: "Use Pencil, Brush, Crayon, Marker, Glow Highlighter, Rainbow, Glitter, Spray, Eraser, and bright colors to bring your fruit to life!",
     },
     {
       step: "Step 4",
-      title: "Submit your drawing",
-      text: "Happy with your sketch? Submit it and add it to your collection of drawings.",
+      title: "Submit, get your level & grow",
+      text: "Click Submit to get instant AI feedback on your drawing (colored or sketch!), earn your Drawing Level, save reports to your profile, and track how much you improve!",
     },
   ];
 
   const values = [
-    { Icon: BullseyeIcon, title: "Learn by doing", text: "Every drawing builds observation and fine-motor skills." },
-    { Icon: ShieldIcon, title: "Safe for kids", text: "A closed space with no ads and no outside links." },
-    { Icon: StarIcon, title: "Growth at your pace", text: "No scores or pressure — children progress at their own rhythm." },
+    { Icon: BullseyeIcon, title: "Learn step by step", text: "Simple drawing tips and real fruit references build confidence and skill." },
+    { Icon: ShieldIcon, title: "Safe & kid-friendly", text: "A cheerful, distraction-free creative space with no ads or outside links." },
+    { Icon: StarIcon, title: "Track your improvement", text: "Every submitted drawing saves with a friendly report so you can watch your level grow!" },
   ];
 
   return (

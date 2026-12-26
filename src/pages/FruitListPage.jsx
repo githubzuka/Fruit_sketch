@@ -44,7 +44,7 @@ export default function FruitListPage() {
         ))}
         {fruits.length === 0 && (
           <div className="empty-state">
-            <span aria-hidden="true">🍐</span>
+            <span aria-hidden="true">🔍</span>
             <h2>No fruit found</h2>
             <p>Try searching for apple, pear, or another favorite.</p>
           </div>

@@ -115,6 +115,41 @@ EMOJI_KEYWORDS = {
 }
 
 
+def _extract_reference_photo(object_name):
+    """Find a real, downloadable CC-licensed photo for `object_name` (Wikimedia Commons)."""
+    import requests
+    headers = {"User-Agent": "FruitSketch/1.0 (educational drawing app; object reference images)"}
+    api = "https://commons.wikimedia.org/w/api.php"
+    for query in (object_name, f"{object_name} photo", f"{object_name} object"):
+        try:
+            r = requests.get(
+                api,
+                params={
+                    "action": "query", "format": "json", "generator": "search",
+                    "gsrsearch": f"filetype:bitmap {query}", "gsrnamespace": 6, "gsrlimit": 12,
+                    "prop": "imageinfo", "iiprop": "url|size|mime", "iiurlwidth": 800,
+                },
+                headers=headers,
+                timeout=12,
+            )
+        except Exception:
+            return None
+        if r.status_code != 200:
+            continue
+        pages = r.json().get("query", {}).get("pages", {})
+        for page in pages.values():
+            ii = (page.get("imageinfo") or [{}])[0]
+            url = ii.get("thumburl") or ii.get("url")
+            mime = (ii.get("mime") or "").lower()
+            if not url or not mime.startswith("image/") or "svg" in mime:
+                continue
+            w, h = ii.get("width") or 0, ii.get("height") or 0
+            if w and h and min(w, h) < 180:
+                continue
+            return url
+    return None
+
+
 def auto_emoji_for(name):
     lowered = name.lower()
     # Longest keyword first so "ice-cream" wins over "ice" and "birdhouse" over "bird".
@@ -342,9 +377,85 @@ def usage_summary(counts: dict) -> dict:
     }
 
 
+def drawing_level_for(score_pct: float) -> str:
+    if score_pct >= 85:
+        return "Master Artist"
+    if score_pct >= 70:
+        return "Rising Artist"
+    if score_pct >= 45:
+        return "Explorer"
+    return "Beginner"
+
+
+def compute_improvement(reports: list) -> dict:
+    """Summarize drawing progress and detect whether scores are improving."""
+    if not reports:
+        return {
+            "trend": "none",
+            "delta": 0,
+            "average_score": 0,
+            "best_score": 0,
+            "latest_score": 0,
+            "total_practice": 0,
+            "matches": 0,
+            "current_level": "Beginner",
+            "by_fruit": [],
+        }
+
+    scores = [int(r.get("confidence", 0)) for r in reports]
+    avg_score = round(sum(scores) / len(scores))
+    best_score = max(scores)
+    latest_score = scores[-1]
+    matches = sum(1 for r in reports if r.get("matched_target"))
+
+    if len(scores) == 1:
+        trend = "first"
+        delta = 0
+    else:
+        split = max(1, len(scores) // 2)
+        earlier_avg = sum(scores[:split]) / split
+        recent_avg = sum(scores[split:]) / max(1, len(scores) - split)
+        delta = round(recent_avg - earlier_avg)
+        if delta >= 4:
+            trend = "improving"
+        elif delta <= -4:
+            trend = "needs_practice"
+        else:
+            trend = "steady"
+
+    fruit_map = {}
+    for r in reports:
+        key = str(r.get("target_fruit") or r.get("predicted_fruit") or "fruit").lower()
+        fruit_map.setdefault(key, []).append(int(r.get("confidence", 0)))
+
+    by_fruit = []
+    for key, fscores in sorted(fruit_map.items()):
+        fdelta = fscores[-1] - fscores[0] if len(fscores) > 1 else 0
+        by_fruit.append({
+            "fruit": key,
+            "attempts": len(fscores),
+            "first_score": fscores[0],
+            "latest_score": fscores[-1],
+            "best_score": max(fscores),
+            "delta": fdelta,
+        })
+
+    return {
+        "trend": trend,
+        "delta": delta,
+        "average_score": avg_score,
+        "best_score": best_score,
+        "latest_score": latest_score,
+        "total_practice": len(reports),
+        "matches": matches,
+        "current_level": drawing_level_for(avg_score),
+        "by_fruit": by_fruit,
+    }
+
+
 @app.route("/profile", methods=["GET"])
 def profile():
-    """Everything the account screen needs: identity, drawing limits and stats."""
+    """Everything the account screen needs: identity, drawing limits, reports and progress."""
     user = current_user()
     if not user:
         return jsonify({"signedIn": False}), 200
@@ -353,6 +464,7 @@ def profile():
     contributor = contributors_collection.find_one({"name": user["name"]}) or {}
     by_object = contributor.get("by_object", {})
     datasets = sum(1 for value in by_object.values() if value >= IMAGES_PER_DATASET)
+    practice_reports = user.get("practice_reports", [])
     return jsonify({
         "signedIn": True,
         "name": user["name"],
@@ -362,6 +474,8 @@ def profile():
         "usage": usage_summary(counts),
         "contributions": {"total": contributor.get("total", 0), "datasets": datasets},
         "sketches": user.get("sketches", []),
+        "practice_reports": practice_reports,
+        "improvement": compute_improvement(practice_reports),
     })
 
 
@@ -375,13 +489,27 @@ def drawing_usage():
 
 @app.route("/drawings/usage", methods=["POST"])
 def record_drawing_usage():
-    """Record one completed drawing in a mode; blocks after DRAWINGS_PER_MODE."""
+    """Record one completed drawing in a mode, saving its image & AI report to the user's profile."""
+    import json as _json
+
     user = current_user()
     if not user:
         return jsonify({"error": "Sign in to draw — accounts keep your sketches safe"}), 401
 
-    data = request.get_json(silent=True) or request.form
-    mode = str(data.get("mode", "")).strip().lower()
+    if request.content_type and "multipart/form-data" in request.content_type:
+        mode = str(request.form.get("mode", "")).strip().lower()
+        raw_report = request.form.get("report", "")
+        try:
+            report_in = _json.loads(raw_report) if raw_report else None
+        except Exception:
+            report_in = None
+        image_file = request.files.get("image")
+    else:
+        data = request.get_json(silent=True) or request.form
+        mode = str(data.get("mode", "")).strip().lower()
+        report_in = data.get("report") if isinstance(data, dict) else None
+        image_file = None
+
     if mode not in DRAWING_MODES:
         return jsonify({"error": "Unknown drawing mode"}), 400
 
@@ -393,13 +521,80 @@ def record_drawing_usage():
             **usage_summary(counts),
         }), 429
 
+    saved_report = None
+    improvement_delta = None
+    if isinstance(report_in, dict):
+        image_url = None
+        if image_file and image_file.filename and allowed_file(image_file.filename):
+            try:
+                upload = cloudinary.uploader.upload(
+                    image_file,
+                    folder="user_images/practice",
+                    resource_type="image",
+                )
+                image_url = upload.get("secure_url")
+            except Exception:
+                app.logger.exception("Practice drawing upload skipped (saving report without image)")
+
+        confidence_val = int(max(0, min(100, round(float(report_in.get("confidence", 0))))))
+        target_fruit = str(report_in.get("target_fruit") or "").strip().lower()
+        existing_reports = user.get("practice_reports", [])
+        prev_same = [
+            r for r in existing_reports
+            if target_fruit and str(r.get("target_fruit", "")).lower() == target_fruit
+        ]
+        if prev_same:
+            improvement_delta = confidence_val - int(prev_same[-1].get("confidence", 0))
+        elif existing_reports:
+            improvement_delta = confidence_val - int(existing_reports[-1].get("confidence", 0))
+
+        saved_report = {
+            "id": secrets.token_hex(8),
+            "mode": mode,
+            "target_fruit": target_fruit,
+            "predicted_fruit": str(report_in.get("predicted_fruit") or "").strip().lower(),
+            "predicted_label": str(report_in.get("predicted_label") or "").strip()[:40],
+            "confidence": confidence_val,
+            "rating": str(report_in.get("rating") or "").strip()[:30],
+            "tier": str(report_in.get("tier") or "practice").strip()[:20],
+            "level": str(report_in.get("level") or drawing_level_for(confidence_val)).strip()[:30],
+            "matched_target": bool(report_in.get("matched_target", False)),
+            "is_colorful": bool(report_in.get("is_colorful", False)),
+            "color_label": str(report_in.get("color_label") or "").strip()[:40],
+            "saturation": float(report_in.get("saturation", 0) or 0),
+            "message": str(report_in.get("message") or "").strip()[:300],
+            "image_url": image_url,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        users_collection.update_one(
+            {"email": email},
+            {"$push": {"practice_reports": saved_report}},
+        )
+        # If a guest drawing is replayed after signup, keep its strokes with
+        # the report so the profile page can show the actual drawing.
+        strokes = report_in.get("strokes")
+        if isinstance(strokes, list) and strokes:
+            clean = strokes[:400]
+            users_collection.update_one(
+                {"email": email, "practice_reports.id": saved_report["id"]},
+                {"$set": {"practice_reports.$.strokes": clean}},
+            )
+            saved_report["strokes"] = clean
+
     counts[mode] += 1
     usage_collection.update_one(
         {"email": email},
         {"$set": {"email": email, "counts": counts, "updated_at": datetime.now(timezone.utc)}},
         upsert=True,
     )
-    return jsonify({"message": "Drawing recorded", **usage_summary(counts)}), 201
+    updated_reports = (user.get("practice_reports", []) + ([saved_report] if saved_report else []))
+    return jsonify({
+        "message": "Drawing recorded",
+        "report": saved_report,
+        "improvement_delta": improvement_delta,
+        "improvement": compute_improvement(updated_reports),
+        **usage_summary(counts),
+    }), 201
 
 
 @app.route("/search")
@@ -427,6 +622,20 @@ def search_image():
         })
 
     return jsonify(results)
+
+
+@app.route("/objects/preview-image", methods=["GET"])
+def preview_object_image():
+    """Extract a real reference photo for an object name (before it is created)."""
+    if not current_user():
+        return jsonify({"error": "Sign in to add a new object"}), 401
+    name = request.args.get("name", "").strip()
+    if not name:
+        return jsonify({"error": "Object name is required"}), 400
+    url = _extract_reference_photo(name)
+    if not url:
+        return jsonify({"error": "No image found"}), 404
+    return jsonify({"name": name.title(), "image_url": url, "source": "openverse"})
 
 
 @app.route("/objects", methods=["POST"])
@@ -458,6 +667,17 @@ def add_object():
             doc["reference_url"] = result["secure_url"]
         except Exception:
             app.logger.exception("Reference upload failed (object saved without it)")
+    else:
+        # No upload: automatically extract a real photo for this object name so
+        # it shows up in Contributions with a real image (never just an emoji).
+        auto_url = _extract_reference_photo(name)
+        if auto_url:
+            doc["reference_url"] = auto_url
+            try:
+                uploaded = cloudinary.uploader.upload(auto_url, folder="user_images/references", resource_type="image")
+                doc["reference_url"] = uploaded["secure_url"]
+            except Exception:
+                app.logger.exception("Auto reference upload failed; keeping source URL")
 
     saved = objects_collection.insert_one(doc)
     # Build the response explicitly: insert_one() adds an ObjectId "_id" to doc,

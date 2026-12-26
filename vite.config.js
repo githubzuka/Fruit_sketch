@@ -7,7 +7,11 @@ import react from "@vitejs/plugin-react";
 const isHosted = Boolean(process.env.PORT);
 
 export default defineConfig({
-  plugins: [react()],
+  // Fast Refresh off: it injects an inline module preamble that some browsers
+  // never execute (the page then fails with "can't detect preamble" and stays
+  // blank). Turning it off makes edits do a normal full reload — the app runs
+  // the same and always boots.
+  plugins: [react({ fastRefresh: false })],
   server: {
     host: isHosted ? "0.0.0.0" : "127.0.0.1",
     port: Number(process.env.PORT) || 5173,

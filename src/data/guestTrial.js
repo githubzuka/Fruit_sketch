@@ -1,8 +1,13 @@
 // Guest trial: a visitor who is not signed in can try drawing 3 fruits before
 // being asked to create an account. Stored in localStorage so it survives
 // reloads but is per-device (a signed-in account has its own DB allowance).
+//
+// When a guest hits Submit we also stash the pending drawing (strokes, fruit
+// and mode) so that right after they sign up / sign in their drawing is
+// automatically analysed and tracked in their profile.
 
 const KEY = "fs_guest_draws";
+const PENDING_KEY = "fs_pending_drawing";
 export const GUEST_DRAW_LIMIT = 3;
 
 export function getGuestDraws() {
@@ -32,6 +37,31 @@ export function guestRemaining() {
 export function resetGuestDraws() {
   try {
     localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function savePendingDrawing(payload) {
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify(payload));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getPendingDrawing() {
+  try {
+    const raw = localStorage.getItem(PENDING_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingDrawing() {
+  try {
+    localStorage.removeItem(PENDING_KEY);
   } catch {
     /* ignore */
   }

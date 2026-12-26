@@ -1,6 +1,6 @@
-// Shared drawing toolbar used by every canvas (main drawing page + contribute).
-// Supports pencil, brush, marker, spray and eraser, a full palette with a
-// custom colour picker, brush size and undo / redo / clear actions.
+// Shared kid-friendly drawing toolbar used by every canvas.
+// Includes 9 fun tools: Pencil, Brush, Crayon, Marker, Highlighter, Rainbow,
+// Glitter, Spray and Eraser + 14 cheerful colours + custom picker + Undo/Redo/Clear.
 
 import {
   PencilIcon,
@@ -12,28 +12,31 @@ import {
 
 export const PALETTE = [
   { value: "#263238", name: "Ink" },
+  { value: "#111111", name: "Black" },
+  { value: "#e2574c", name: "Red" },
+  { value: "#ff7043", name: "Orange" },
+  { value: "#f1b643", name: "Yellow" },
+  { value: "#a3d977", name: "Lime" },
+  { value: "#3d8f6c", name: "Green" },
+  { value: "#00bcd4", name: "Cyan" },
+  { value: "#4a90d6", name: "Blue" },
   { value: "#5a4db4", name: "Purple" },
   { value: "#d9548a", name: "Pink" },
-  { value: "#e2574c", name: "Red" },
-  { value: "#f1b643", name: "Yellow" },
-  { value: "#3d8f6c", name: "Green" },
-  { value: "#4a90d6", name: "Blue" },
   { value: "#8d5a3a", name: "Brown" },
+  { value: "#f5c2d1", name: "Peach" },
   { value: "#ffffff", name: "White" },
-  { value: "#111111", name: "Black" },
-  { value: "#00bcd4", name: "Cyan" },
-  { value: "#ff7043", name: "Orange" },
-];
-
-export const TOOLS = [
-  { id: "pen", label: "Pencil", multiplier: 1, alpha: 1, Icon: PencilIcon },
-  { id: "brush", label: "Brush", multiplier: 2.2, alpha: 1, Icon: BrushIcon },
-  { id: "marker", label: "Marker", multiplier: 3.2, alpha: 0.35, Icon: MarkerIcon },
-  { id: "spray", label: "Spray", multiplier: 4, alpha: 0.5, Icon: SprayIcon },
-  { id: "eraser", label: "Eraser", multiplier: 2.4, alpha: 1, Icon: EraserIcon },
 ];
 
 const P = { width: "1em", height: "1em", viewBox: "0 0 16 16", fill: "currentColor", "aria-hidden": "true" };
+
+export function CrayonIcon(props) {
+  return (
+    <svg {...P} {...props}>
+      <path d="M12.1 1.5a1.5 1.5 0 0 1 2.12 0l.28.28a1.5 1.5 0 0 1 0 2.12L6.2 12.2l-3.9 1.3a.5.5 0 0 1-.63-.63l1.3-3.9z" />
+      <path d="m4.5 7.5 4 4" stroke="currentColor" strokeWidth="1.2" fill="none" opacity="0.5" />
+    </svg>
+  );
+}
 
 export function MarkerIcon(props) {
   return (
@@ -41,6 +44,34 @@ export function MarkerIcon(props) {
       <path d="M11.75 3.45 12.55 4.25c.55.55.55 1.45 0 2L8.1 10.7l-2.8-2.8 4.45-4.45c.55-.55 1.45-.55 2 0z" />
       <path d="M4.6 8.6 1.9 11.3l2.8 2.8 2.7-2.7z" />
       <path d="M1.4 15h4.2" />
+    </svg>
+  );
+}
+
+export function HighlighterIcon(props) {
+  return (
+    <svg {...P} {...props}>
+      <rect x="2" y="5" width="12" height="6" rx="2" opacity="0.55" />
+      <path d="M1 12.5h14v1.5H1z" />
+    </svg>
+  );
+}
+
+export function RainbowIcon(props) {
+  return (
+    <svg {...P} {...props}>
+      <path d="M2 12a6 6 0 0 1 12 0" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M4.8 12a3.2 3.2 0 0 1 6.4 0" fill="none" stroke="currentColor" strokeWidth="1.6" opacity="0.7" />
+    </svg>
+  );
+}
+
+export function GlitterIcon(props) {
+  return (
+    <svg {...P} {...props}>
+      <path d="M8 1l1.4 3.6L13 6l-3.6 1.4L8 11 6.6 7.4 3 6l3.6-1.4z" />
+      <circle cx="13" cy="12" r="1.2" />
+      <circle cx="3" cy="12.5" r="1" />
     </svg>
   );
 }
@@ -68,6 +99,18 @@ function RedoIcon(props) {
   );
 }
 
+export const TOOLS = [
+  { id: "pen", label: "Pencil", multiplier: 1, alpha: 1, Icon: PencilIcon, key: "P" },
+  { id: "brush", label: "Brush", multiplier: 2.2, alpha: 1, Icon: BrushIcon, key: "B" },
+  { id: "crayon", label: "Crayon", multiplier: 2.4, alpha: 0.85, Icon: CrayonIcon, key: "C" },
+  { id: "marker", label: "Marker", multiplier: 3.2, alpha: 0.35, Icon: MarkerIcon, key: "M" },
+  { id: "highlighter", label: "Glow", multiplier: 4.2, alpha: 0.28, Icon: HighlighterIcon, key: "H" },
+  { id: "rainbow", label: "Rainbow", multiplier: 2.4, alpha: 1, Icon: RainbowIcon, key: "R" },
+  { id: "glitter", label: "Glitter", multiplier: 2.8, alpha: 0.9, Icon: GlitterIcon, key: "G" },
+  { id: "spray", label: "Spray", multiplier: 4, alpha: 0.5, Icon: SprayIcon, key: "S" },
+  { id: "eraser", label: "Eraser", multiplier: 2.6, alpha: 1, Icon: EraserIcon, key: "E" },
+];
+
 export default function Toolbar({
   tool,
   onToolChange,
@@ -88,16 +131,16 @@ export default function Toolbar({
   return (
     <div className={`canvas-toolbar${compact ? " is-compact" : ""}`}>
       <div className="toolbar-section">
-        <span className="toolbar-label">Tools</span>
-        <div className="toolbar-group" role="group" aria-label="Drawing tool">
-          {TOOLS.map(({ id, label, Icon }) => (
+        <span className="toolbar-label">Art Tools</span>
+        <div className="toolbar-group toolbar-group-kids" role="group" aria-label="Drawing tool">
+          {TOOLS.map(({ id, label, Icon, key }) => (
             <button
               type="button"
               key={id}
-              className={`toolbar-tool ${tool === id ? "is-selected" : ""}`}
+              className={`toolbar-tool${id === "rainbow" ? " is-rainbow" : ""}${tool === id ? " is-selected" : ""}`}
               onClick={() => onToolChange(id)}
               aria-pressed={tool === id}
-              title={label}
+              title={`${label} (${key})`}
             >
               <Icon />
               <span>{label}</span>
@@ -132,7 +175,7 @@ export default function Toolbar({
             }}
             aria-label="Pick a custom colour"
           />
-          <span>Custom colour</span>
+          <span>Pick any colour</span>
         </label>
       </div>
 
@@ -140,13 +183,13 @@ export default function Toolbar({
         <label className="toolbar-size" htmlFor="toolbar-brush-size">
           <span className="control-label">
             <span>Brush size</span>
-            <strong>{brushSize}</strong>
+            <strong>{brushSize}px</strong>
           </span>
           <input
             id="toolbar-brush-size"
             type="range"
             min="2"
-            max="28"
+            max="32"
             value={brushSize}
             onChange={(e) => onBrushSizeChange(Number(e.target.value))}
           />
@@ -159,7 +202,7 @@ export default function Toolbar({
           <button type="button" onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl+Z)">
             <UndoIcon /> Undo
           </button>
-          <button type="button" onClick={onRedo} disabled={!canRedo} title="Redo">
+          <button type="button" onClick={onRedo} disabled={!canRedo} title="Redo (Ctrl+Y)">
             <RedoIcon /> Redo
           </button>
           <button type="button" className="toolbar-clear" onClick={onClear} disabled={!canClear} title="Clear all">

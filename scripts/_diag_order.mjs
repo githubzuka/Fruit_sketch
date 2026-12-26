@@ -1,0 +1,16 @@
+﻿import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require("C:/Users/USER/.vscode/extensions/danielsanmedium.dscodegpt-3.24.98/standalone/node_modules/patchright");
+const browser = await chromium.launch({ executablePath: "C:/Users/USER/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe", headless: true });
+const ctx = await browser.newContext();
+const page = await ctx.newPage();
+const reql = [];
+page.on("request", (r) => { const u = r.url(); if (u.includes("5173")) reql.push("REQ " + u.split("5173")[1].slice(0, 60)); });
+page.on("response", (r) => { if (r.url().includes("5173")) reql.push("RES " + r.status() + " " + r.url().split("5173")[1].slice(0, 60)); });
+page.on("console", (m) => reql.push("C " + m.type() + " " + m.text().slice(0, 160)));
+page.on("pageerror", (e) => reql.push("PE " + String(e).slice(0, 200)));
+await page.goto("http://127.0.0.1:5173/", { waitUntil: "domcontentloaded", timeout: 30000 });
+await page.waitForTimeout(4000);
+console.log("root:", await page.evaluate(() => document.getElementById("root")?.children.length), "flag:", await page.evaluate(() => typeof window.__vite_plugin_react_preamble_installed__));
+console.log(reql.filter(l => /@react-refresh|@vite|main\.jsx|C |PE /.test(l)).slice(0, 20).join("\n"));
+await browser.close();

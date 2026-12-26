@@ -67,6 +67,12 @@ export async function fetchObjects() {
   return handle(await apiFetch(`${API_BASE}/objects`, FETCH_OPTS));
 }
 
+/** Extracts a real reference image URL for a typed object name (before creating it). */
+export async function fetchObjectPreview(name) {
+  const params = new URLSearchParams({ name });
+  return handle(await apiFetch(`${API_BASE}/objects/preview-image?${params.toString()}`, FETCH_OPTS));
+}
+
 export async function fetchContributors() {
   return handle(await apiFetch(`${API_BASE}/contributors`, FETCH_OPTS));
 }
@@ -148,8 +154,19 @@ export async function fetchDrawingUsage() {
   return handle(await apiFetch(`${API_BASE}/drawings/usage`, FETCH_OPTS));
 }
 
-/** Records one completed drawing in a mode. Throws when the limit is reached. */
-export async function recordDrawingUsage(mode) {
+/** Records one completed drawing in a mode along with its AI prediction report & image. */
+export async function recordDrawingUsage(mode, { imageBlob = null, report = null } = {}) {
+  if (imageBlob || report) {
+    const body = new FormData();
+    body.append("mode", mode);
+    if (report) body.append("report", JSON.stringify(report));
+    if (imageBlob) body.append("image", imageBlob, `${report?.target_fruit || "fruit"}-${mode}.png`);
+    return handle(await apiFetch(`${API_BASE}/drawings/usage`, {
+      method: "POST",
+      credentials: "include",
+      body,
+    }));
+  }
   return handle(await apiFetch(`${API_BASE}/drawings/usage`, {
     method: "POST",
     credentials: "include",

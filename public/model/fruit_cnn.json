@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "inputSize": 28,
+  "classes": [
+    "apple",
+    "banana",
+    "blackberry",
+    "blueberry",
+    "grapes",
+    "pear",
+    "pineapple",
+    "strawberry",
+    "watermelon"
+  ],
+  "valAccuracy": 79.0,
+  "perClassAccuracy": {
+    "apple": 87.17,
+    "banana": 93.67,
+    "blackberry": 44.17,
+    "blueberry": 61.0,
+    "grapes": 85.5,
+    "pear": 87.5,
+    "pineapple": 84.67,
+    "strawberry": 83.17,
+    "watermelon": 84.17
+  },
+  "totalParams": 33129,
+  "weightsFile": "/model/fruit_cnn.bin",
+  "layers": [
+    {
+      "name": "conv1",
+      "type": "conv2d",
+      "weightShape": [
+        16,
+        1,
+        3,
+        3
+      ],
+      "weightOffset": 0,
+      "weightLength": 144,
+      "biasShape": [
+        16
+      ],
+      "biasOffset": 144,
+      "biasLength": 16
+    },
+    {
+      "name": "conv2",
+      "type": "conv2d",
+      "weightShape": [
+        32,
+        16,
+        3,
+        3
+      ],
+      "weightOffset": 160,
+      "weightLength": 4608,
+      "biasShape": [
+        32
+      ],
+      "biasOffset": 4768,
+      "biasLength": 32
+    },
+    {
+      "name": "conv3",
+      "type": "conv2d",
+      "weightShape": [
+        32,
+        32,
+        3,
+        3
+      ],
+      "weightOffset": 4800,
+      "weightLength": 9216,
+      "biasShape": [
+        32
+      ],
+      "biasOffset": 14016,
+      "biasLength": 32
+    },
+    {
+      "name": "fc1",
+      "type": "linear",
+      "weightShape": [
+        64,
+        288
+      ],
+      "weightOffset": 14048,
+      "weightLength": 18432,
+      "biasShape": [
+        64
+      ],
+      "biasOffset": 32480,
+      "biasLength": 64
+    },
+    {
+      "name": "fc2",
+      "type": "linear",
+      "weightShape": [
+        9,
+        64
+      ],
+      "weightOffset": 32544,
+      "weightLength": 576,
+      "biasShape": [
+        9
+      ],
+      "biasOffset": 33120,
+      "biasLength": 9
+    }
+  ]
+}

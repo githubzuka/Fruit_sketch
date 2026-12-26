@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   fetchObjects,
+  fetchObjectPreview,
   createObject,
   submitDrawing,
   IMAGES_PER_DATASET,
@@ -42,8 +43,32 @@ function AuthGate() {
 function ObjectPicker({ objects, onPick, onAddObject }) {
   const [newName, setNewName] = useState("");
   const [refFile, setRefFile] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [previewBusy, setPreviewBusy] = useState(false);
+  const [previewError, setPreviewError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Real photo preview for the typed object (extracted via the backend).
+  const lookupPreview = async () => {
+    const trimmed = newName.trim();
+    if (!trimmed) {
+      setError("Please enter an object name.");
+      return;
+    }
+    setError("");
+    setPreviewError("");
+    setPreviewBusy(true);
+    try {
+      const data = await fetchObjectPreview(trimmed);
+      setPreview(data.image_url);
+    } catch (err) {
+      setPreview(null);
+      setPreviewError(err.message);
+    } finally {
+      setPreviewBusy(false);
+    }
+  };
 
   const handleAdd = async (event) => {
     event.preventDefault();
@@ -58,6 +83,7 @@ function ObjectPicker({ objects, onPick, onAddObject }) {
       await onAddObject(trimmed, refFile);
       setNewName("");
       setRefFile(null);
+      setPreview(null);
       event.currentTarget.reset();
     } catch (err) {
       setError(err.message);
@@ -107,7 +133,8 @@ function ObjectPicker({ objects, onPick, onAddObject }) {
       <form className="add-object-box" onSubmit={handleAdd}>
         <p className="add-object-title">➕ Select or add your own object</p>
         <p className="add-object-sub">
-          Want to draw something else? Type any object name below (with an optional reference photo) and open it right in the sketch studio.
+          Want to draw something else? Type any object name — we&apos;ll automatically extract a real image for it
+          (and add it to contributions), or upload your own photo.
         </p>
         <div className="add-object-row">
           <label className="form-field">
@@ -115,14 +142,18 @@ function ObjectPicker({ objects, onPick, onAddObject }) {
             <input
               type="text"
               value={newName}
-              onChange={(event) => setNewName(event.target.value)}
+              onChange={(event) => {
+                setNewName(event.target.value);
+                setPreview(null);
+                setPreviewError("");
+              }}
               placeholder="e.g. Kite, Robot, Pizza…"
               maxLength={30}
               required
             />
           </label>
           <label className="form-field">
-            <span>Reference photo (optional)</span>
+            <span>Reference photo (optional — we extract one automatically)</span>
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -130,8 +161,20 @@ function ObjectPicker({ objects, onPick, onAddObject }) {
             />
           </label>
           <button type="submit" className="button button-primary" disabled={busy}>
-            {busy ? "Opening…" : "Add & sketch ✏️"}
+            {busy ? "Extracting…" : "Add & sketch ✏️"}
           </button>
+        </div>
+        <div className="object-preview-row">
+          <button type="button" className="button button-light" onClick={lookupPreview} disabled={previewBusy || !newName.trim()}>
+            {previewBusy ? "Finding image…" : "🔍 Preview real image"}
+          </button>
+          {preview && (
+            <figure className="object-preview-card">
+              <img src={preview} alt={`${newName} preview`} loading="lazy" decoding="async" />
+              <figcaption>Real image found for “{newName.trim()}”</figcaption>
+            </figure>
+          )}
+          {previewError && <span className="form-error">{previewError}</span>}
         </div>
         {error && <p className="form-error" role="alert">{error}</p>}
       </form>

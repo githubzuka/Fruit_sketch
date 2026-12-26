@@ -149,6 +149,7 @@ export default function App() {
         />
         <Route path="/fruits" element={<FruitListPage />} />
         <Route path="/design" element={<NewDesignPage />} />
+        <Route path="/predict" element={<Navigate to="/" replace />} />
         <Route path="/parent" element={<ParentDashboardPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route
@@ -174,3 +175,4 @@ export default function App() {
     </div>
   );
 }
+

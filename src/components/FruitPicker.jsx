@@ -6,9 +6,11 @@ export default function FruitPicker({ mode, onSelect }) {
   return (
     <section className="setup-section" aria-labelledby="fruit-picker-title">
       <p className="setup-step">STEP 2 · {isTraining ? "TRAINING MODE" : "TEST MODE"}</p>
-      <h2 id="fruit-picker-title">{isTraining ? "Pick a fruit" : "Pick an image"}</h2>
+      <h2 id="fruit-picker-title">{isTraining ? "Pick a fruit to learn" : "Pick your fruit challenge"}</h2>
       <p className="setup-description">
-        {isTraining ? "Its picture will stay beside your canvas." : "Then draw it from memory. No picture while drawing!"}
+        {isTraining
+          ? "Its colorful photo & step-by-step tips stay right beside your canvas!"
+          : "Remember what it looks like, draw it from memory, and submit to see your drawing level!"}
       </p>
       <div className="fruit-picker-grid">
         {FRUITS.map((fruit) => (
