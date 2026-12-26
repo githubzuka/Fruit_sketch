@@ -83,8 +83,6 @@ users_collection = db["users"]                # accounts (hashed passwords)
 usage_collection = db["usage"]                 # per-user drawing usage (2 per mode)
 
 IMAGES_PER_DATASET = 5
-ADMIN_EMAIL = "admin@fruitsketch.com"
-ADMIN_PASSWORD = "admin123"
 
 # Each account may complete this many drawings in every drawing mode
 # (Training, Test, Surprise).
@@ -728,20 +726,15 @@ def run_dual_stack(port: int):
         app.run(host="127.0.0.1", port=port, debug=False)
 
 
-def seed_admin():
-    if users_collection.find_one({"email": ADMIN_EMAIL}) is None:
-        users_collection.insert_one({
-            "name": "Admin", "email": ADMIN_EMAIL, "password": hash_password(ADMIN_PASSWORD),
-            "role": "admin", "created_at": datetime.now(timezone.utc),
-        })
+def init_app_data():
     ensure_default_objects()
     ensure_indexes()
 
 
 # Entry point for gunicorn on hosts like Render:
 #   gunicorn -w 2 -b 0.0.0.0:$PORT app:app
-# (the seeding below runs at import so the admin / default objects exist).
-seed_admin()
+# (the setup below runs at import so default objects and indexes exist).
+init_app_data()
 
 
 if __name__ == "__main__":

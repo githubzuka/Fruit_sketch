@@ -1,14 +1,18 @@
 export default async function run(page, ui) {
-  // Sign in through the API so the session cookie is set for localhost:5000.
-  const login = await page.evaluate(async () => {
-    const r = await fetch("http://localhost:5000/auth/login", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "admin@fruitsketch.com", password: "admin123" }),  
-    });
-    return { status: r.status, body: await r.json() };
-  });
+  const email = process.env.ADMIN_EMAIL || "";
+  const password = process.env.ADMIN_PASSWORD || "";
+  // Sign in through the API only when credentials are supplied via env vars.
+  const login = email && password
+    ? await page.evaluate(async ({ email, password }) => {
+      const r = await fetch("http://localhost:5000/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      return { status: r.status, body: await r.json() };
+    }, { email, password })
+    : { skipped: true, reason: "Set ADMIN_EMAIL and ADMIN_PASSWORD env vars to sign in" };
 
   await page.goto("http://localhost:5173/contribute", { waitUntil: "networkidle" }).catch(() => { });
   await page.waitForTimeout(3000);

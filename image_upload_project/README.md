@@ -51,7 +51,7 @@ The API listens on `http://127.0.0.1:5000`. Options via environment variables:
 | GET | `/admin/overview` | admin stats |
 | POST | `/admin/feature-contributor`, `/admin/feature-image` | admin toggles |
 
-Admin account (seeded on first start): `admin@fruitsketch.com` / `admin123`.
+Admin accounts are not hardcoded or auto-seeded. To grant admin access, sign up normally and update that user document in MongoDB (`image_database.users`) to set `role: "admin"`.
 
 ## Maintenance scripts (repo root `scripts/`)
 

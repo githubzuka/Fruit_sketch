@@ -1,6 +1,13 @@
+import json
+import os
 import socket
 
-body = b'{"email":"admin@fruitsketch.com","password":"admin123"}'
+email = os.getenv("ADMIN_EMAIL", "")
+password = os.getenv("ADMIN_PASSWORD", "")
+if not email or not password:
+    raise SystemExit("Set ADMIN_EMAIL and ADMIN_PASSWORD env vars before running.")
+
+body = json.dumps({"email": email, "password": password}).encode("utf-8")
 req = (
     b"POST /auth/login HTTP/1.1\r\n"
     b"Host: localhost:5000\r\n"

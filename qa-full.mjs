@@ -17,8 +17,8 @@ export default async function run(page) {
   // login as admin to check cookies still work on localhost
   await page.goto("http://localhost:5173/login", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("form.auth-form", { timeout: 10000 });
-  await page.fill('input[name="email"]', "admin@fruitsketch.com");
-  await page.fill('input[name="password"]', "admin123");
+  await page.fill('input[name="email"]', process.env.ADMIN_EMAIL || "");
+  await page.fill('input[name="password"]', process.env.ADMIN_PASSWORD || "");
   await page.click('button[type="submit"]');
   await page.waitForTimeout(2200);
   const admin = await page.evaluate(() => ({
