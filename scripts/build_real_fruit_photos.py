@@ -24,11 +24,11 @@ API = "https://commons.wikimedia.org/w/api.php"
 # slug -> ordered list of Wikimedia Commons file titles to try.
 TITLES = {
     "apple": ["File:Red Apple.jpg", "File:Red Apple (3193411185).jpg", "File:Apple-Fruit-Whole.jpg"],
-    "banana": ["File:Banana single.jpg", "File:Banana-Single.jpg", "File:Banana (1).jpg", "File:Cavendish Banana.jpg"],
+    "banana": ["File:Banana on whitebackground.jpg", "File:Banana single.jpg", "File:Banana-Single.jpg", "File:Banana (1).jpg", "File:Cavendish Banana.jpg"],
     "blackberry": ["File:Blackberries.jpg", "File:Blackberry (Rubus fruticosus).jpg", "File:Ripe blackberries.jpg"],
     "blueberry": ["File:Blueberries.jpg", "File:Blueberry fruit.jpg", "File:Blueberries (Vaccinium corymbosum).jpg"],
     "grapes": ["File:Bunch of purple grapes.jpg", "File:Wine grapes03.jpg", "File:Close up grapes.jpg"],
-    "pear": ["File:D'anjou pear.jpg", "File:Four pears.jpg", "File:Pears.jpg"],
+    "pear": ["File:D'anjou pear.jpg", "File:Pear DS.jpg", "File:Yellow Pear with Leaf.jpg", "File:Four pears.jpg", "File:Pears.jpg"],
     "pineapple": ["File:Pineapple and cross section.jpg", "File:Ananas comosus fruit.jpg", "File:Pineapple.jpg"],
     "strawberry": ["File:Strawberry fruit.jpg", "File:Strawberries.jpg", "File:Fresh strawberry.jpg"],
     "watermelon": ["File:Watermelon slice.jpg", "File:Watermelon.jpg", "File:Watermelon cross BNC.jpg"],

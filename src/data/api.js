@@ -177,5 +177,7 @@ export async function recordDrawingUsage(mode, { imageBlob = null, report = null
 
 export const IMAGES_PER_DATASET = 5;
 export const DATASETS_FOR_TOP_CONTRIBUTOR = 3;
-export const DRAWINGS_PER_MODE = 2;
+// Signed-in accounts are unlimited; guests get GUEST_DRAW_LIMIT (3) drawings
+// in src/data/guestTrial.js. DRAWINGS_PER_MODE is kept for older imports.
+export const DRAWINGS_PER_MODE = null;
 export const DRAWING_MODES = ["practice", "test", "bonus"];

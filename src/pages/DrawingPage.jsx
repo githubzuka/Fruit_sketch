@@ -78,6 +78,11 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
   const [strokeCount, setStrokeCount] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [guestPromptOpen, setGuestPromptOpen] = useState(false);
+  // Whether the single fruit/step already posted is the one currently on the
+  // canvas — when true, the centered result stays visible until the user
+  // starts a new drawing (otherwise a busy finishing pointer-up would kick
+  // them straight back to the canvas).
+  const presentedRef = useRef(false);
   const [usage, setUsage] = useState(null);
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -137,13 +142,17 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
     return () => { alive = false; };
   }, [isSignedIn, mode]);
 
-  const modeRemaining = effectiveCurrentMode && usage ? usage.remaining?.[effectiveCurrentMode] : null;
-  const modeLimit = usage?.limits?.[effectiveCurrentMode] ?? null;
-  const modeFull = modeRemaining !== null && modeRemaining <= 0;
+  // Signed-in accounts are unlimited; only signed-out guests are capped (3 draws).
+  const unlimited = isSignedIn && Boolean(usage) && usage.unlimited === true;
+  const modeRemaining = isSignedIn && usage && !unlimited ? (usage.remaining?.[effectiveCurrentMode] ?? null) : null;
+  const modeLimit = !unlimited ? (usage?.limits?.[effectiveCurrentMode] ?? null) : null;
+  const modeFull = !unlimited && modeRemaining !== null && modeRemaining <= 0;
+  const modeDrawn = isSignedIn && usage?.used && effectiveCurrentMode ? (usage.used[effectiveCurrentMode] ?? 0) : null;
 
   const handleStrokeCountChange = useCallback((count) => {
     setStrokeCount(count);
-    if (count > 0) {
+    if (count > 0 && presentedRef.current) {
+      presentedRef.current = false;
       setSubmitted(false);
       if (!isSignedIn) setGuestPromptOpen(false);
     }
@@ -199,6 +208,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
       const result = await recordDrawingUsage(effectiveMode, { imageBlob, report: reportPayload });
       setUsage(result);
       setImprovementDelta(typeof result.improvement_delta === "number" ? result.improvement_delta : null);
+      presentedRef.current = true;
       setSubmitted(true);
     } catch (err) {
       setSubmitError(err.message);
@@ -251,6 +261,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
         strokes: savedStrokes,
         createdAt: Date.now(),
       });
+      presentedRef.current = true;
       setSubmitted(true);
       setGuestPromptOpen(true);
       return;
@@ -260,6 +271,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
   };
 
   const resetForNext = (nextStep) => {
+    presentedRef.current = false;
     setStrokeCount(0);
     setSubmitted(false);
     setGuestPromptOpen(false);
@@ -279,6 +291,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
   };
 
   const chooseFruit = (fruit) => {
+    presentedRef.current = false;
     setSelectedFruit(fruit);
     setStrokeCount(0);
     setSubmitted(false);
@@ -298,111 +311,99 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
   const article = selectedFruit && /^[aeiou]/i.test(selectedFruit.name) ? "an" : "a";
   const canvasTitle = selectedFruit ? `${selectedFruit.name} drawing` : "Fruit drawing";
 
-  if (guestLimitReached && !isSignedIn) {
-    return (
-      <main className="page-content sketch-page">
-        <h1 className="visually-hidden">FruitSketch — Learn to Draw Fruits Online</h1>
-        <section className="auth-gate-card">
-          <div className="gate-icon" aria-hidden="true">🎨</div>
-          <h2>Sign up now to see your drawing level!</h2>
-          <p>
-            You&apos;ve completed your {GUEST_DRAW_LIMIT} free drawings — awesome work!
-            Create a free account to see your AI drawing report, track your improvement,
-            and keep learning to draw with us.
-          </p>
-          <div className="contribute-auth-actions">
-            <Link to="/signup" className="button button-primary">Sign up free →</Link>
-            <Link to="/login" className="button button-secondary">Sign in</Link>
-          </div>
-          <p className="guest-trial-note">Free forever · learn step by step · track every sketch</p>
-        </section>
-      </main>
-    );
-  }
+  const guestLocked = guestLimitReached && !isSignedIn;
 
   return (
     <main className="page-content sketch-page">
       <h1 className="visually-hidden">FruitSketch — Learn to Draw Fruits Online</h1>
       {submitted && <Confetti />}
-      {!isSignedIn && (
-        <div className="guest-trial-banner" role="status">
-          <span>✨ Free trial: <strong>{guestRemaining}</strong> of {GUEST_DRAW_LIMIT} drawings left — sign up when you submit to see your drawing level!</span>
+      {guestLocked ? (
+        <div className="guest-lock-banner" role="status">
+          <span>🎨 You&apos;ve used all <strong>{GUEST_DRAW_LIMIT}</strong> free drawings — <strong>sign up (free)</strong> to unlock unlimited drawing &amp; your AI drawing report.</span>
           <Link to="/signup" className="guest-trial-cta">Sign up free →</Link>
+          <Link to="/login" className="guest-trial-cta is-quiet">Sign in</Link>
         </div>
+      ) : (
+        !isSignedIn && (
+          <div className="guest-trial-banner" role="status">
+            <span>✨ Free trial: <strong>{guestRemaining}</strong> of {GUEST_DRAW_LIMIT} drawings left</span>
+            <span className="guest-trial-sub">Sign up to see your level &amp; keep drawing as much as you want.</span>
+            <Link to="/signup" className="guest-trial-cta">Sign up free →</Link>
+          </div>
+        )
       )}
-      <div className="sketch-layout">
+      <div className={`sketch-layout${guestLocked ? " is-guest-locked" : ""}${submitted && step === "draw" ? " is-result" : ""}`} inert={guestLocked ? "" : undefined}>
         {step === "draw" && selectedFruit && modeDetails ? (
-          <DrawingCanvas
-            ref={canvasRef}
-            title={canvasTitle}
-            mode={effectiveCurrentMode}
-            fruit={selectedFruit}
-            initialStrokes={restoredStrokes}
-            onStrokeCountChange={handleStrokeCountChange}
-          >
-            {modeLimit !== null && (
-              <div className={`mode-allowance${modeFull ? " is-full" : ""}`}>
-                {modeFull
-                  ? `✅ You’ve used all ${modeLimit} drawings in ${modeDetails.label} mode.`
-                  : `🎨 ${modeRemaining} of ${modeLimit} drawings left in ${modeDetails.label} mode`}
-              </div>
-            )}
+          !submitted ? (
+            <DrawingCanvas
+              ref={canvasRef}
+              title={canvasTitle}
+              mode={effectiveCurrentMode}
+              fruit={selectedFruit}
+              initialStrokes={restoredStrokes}
+              onStrokeCountChange={handleStrokeCountChange}
+            >
+              {unlimited && (
+                <div className="mode-allowance is-unlimited">
+                  ♾ Unlimited drawings · {modeDrawn ?? 0} tracked
+                </div>
+              )}
+              {!unlimited && modeLimit !== null && (
+                <div className={`mode-allowance${modeFull ? " is-full" : ""}`}>
+                  {modeFull
+                    ? `✅ All ${modeLimit} drawings used. Pick another mode.`
+                    : `🎨 ${modeRemaining} of ${modeLimit} drawings left`}
+                </div>
+              )}
 
-            {modeFull && !submitted ? (
-              <div className="submit-panel">
-                <p>Great job! View your progress &amp; reports in your profile.</p>
-                <Link to="/profile" className="button button-primary">View my progress</Link>
-              </div>
-            ) : strokeCount > 0 ? (
-              <div className="submit-panel">
-                <p>
-                  {submitting
-                    ? restoringPending
-                      ? "Welcome back! Checking your saved drawing…"
-                      : "Checking your drawing…"
-                    : submitted
-                      ? isSignedIn
-                        ? "Saved with your AI drawing report! 🎉"
-                        : "Awesome drawing! 🌟"
-                      : "Finished drawing? Submit to check your drawing level!"}
-                </p>
-
-                {!submitted && (
-                  <button
-                    type="button"
-                    className="submit-button"
-                    disabled={submitting}
-                    onClick={handleSubmit}
-                  >
-                    {submitting ? "Checking your drawing…" : "Submit drawing ✨"}
-                  </button>
-                )}
-
-                {!isSignedIn && guestPromptOpen && (
-                  <div className="guest-submit-prompt" role="dialog" aria-label="Sign up to see your drawing level">
-                    <h3>🌟 Sign up to see your drawing level &amp; feedback!</h3>
-                    <p>
-                      Create a free account and we&apos;ll instantly check this drawing, tell you
-                      how to make it even better (colour, shading, outline…) and track your progress.
-                    </p>
-                    <div className="guest-submit-actions">
-                      <Link to="/signup" className="button button-primary">Sign up now →</Link>
-                      <Link to="/login" className="button button-secondary">Sign in</Link>
-                    </div>
-                    {guestRemaining > 0 && (
+              {(modeFull || strokeCount > 0) && (
+                <div className="submit-panel">
+                  {modeFull ? (
+                    <>
+                      <p>All drawings used in {modeDetails.label}.</p>
+                      <Link to="/profile" className="button button-primary">View progress →</Link>
+                    </>
+                  ) : (
+                    <>
                       <button
                         type="button"
-                        className="text-button"
-                        onClick={() => (effectiveCurrentMode === "bonus" ? surpriseAgain() : changeFruit())}
+                        className="submit-button"
+                        disabled={submitting}
+                        onClick={handleSubmit}
                       >
-                        Keep drawing ({guestRemaining} free left)
+                        {submitting ? "Checking your drawing…" : "Submit drawing ✨"}
                       </button>
-                    )}
+                      {isSignedIn && submitError && <p className="form-error" role="alert">{submitError}</p>}
+                    </>
+                  )}
+                </div>
+              )}
+            </DrawingCanvas>
+          ) : (
+            <section className="result-screen" aria-live="polite" aria-label="Drawing result">
+              <div className="result-card">
+                {submitting ? (
+                  <div className="result-loading">
+                    <span className="result-spinner" aria-hidden="true" />
+                    <h2>Checking your drawing…</h2>
+                    <p>{restoringPending ? "Welcome back! Your saved drawing is being checked." : "Reading your sketch and scoring it with AI."}</p>
                   </div>
-                )}
-
-                {isSignedIn && submitted && prediction && (
+                ) : isSignedIn && prediction ? (
                   <>
+                    <div className="result-head">
+                      <p className="eyebrow">AI DRAWING REPORT</p>
+                      <h2>Your {selectedFruit.name} · {prediction.predicted.confidencePct}% match</h2>
+                      <p className="result-meta">
+                        {prediction.evaluation.rating} · Drawing level: {prediction.evaluation.level}
+                        {improvementDelta !== null
+                          ? improvementDelta > 0
+                            ? ` · +${improvementDelta}% vs last try`
+                            : improvementDelta === 0
+                              ? " · steady"
+                              : ` · ${improvementDelta}% vs last try`
+                          : ""}
+                      </p>
+                    </div>
                     <PredictionCard
                       result={prediction}
                       improvementDelta={improvementDelta}
@@ -410,8 +411,8 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
                       compact
                     />
                     {coachingTips.length > 0 && (
-                      <div className="coaching-tips" role="note" aria-label="How to make your drawing even better">
-                        <strong>Make it even better next time:</strong>
+                      <div className="coaching-tips" role="note" aria-label="Tips to draw better">
+                        <strong>Make it even better:</strong>
                         <ul>
                           {coachingTips.map((tip, i) => (
                             <li key={i}>{tip}</li>
@@ -420,37 +421,71 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
                       </div>
                     )}
                     <p className="submit-confirmation" role="status">
-                      Saved to your profile!{" "}
-                      {modeRemaining !== null ? `${modeRemaining} drawing${modeRemaining === 1 ? "" : "s"} left in this mode.` : ""}
+                      Saved to your profile · {unlimited
+                        ? "unlimited drawings"
+                        : modeRemaining !== null
+                          ? `${modeRemaining} left in ${modeDetails.label}`
+                          : ""}
                     </p>
-                    <div className="submit-next-actions">
-                      <Link to="/profile" className="button button-primary">View my report in profile</Link>
-                      {!modeFull && (
+                    <div className="result-actions">
+                      <button
+                        type="button"
+                        className="button button-primary"
+                        onClick={() => (effectiveCurrentMode === "bonus" ? surpriseAgain() : changeFruit())}
+                      >
+                        Draw another
+                      </button>
+                      <Link to="/profile" className="button button-light">View progress</Link>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="result-head">
+                      <p className="eyebrow">DRAWING SUBMITTED</p>
+                      <h2>Nice drawing! 🌟</h2>
+                      <p className="result-meta">
+                        {guestRemaining > 0
+                          ? `${guestRemaining} free ${guestRemaining === 1 ? "try" : "tries"} left.`
+                          : "That was your last free try."}
+                      </p>
+                    </div>
+                    <div className="guest-submit-prompt">
+                      <h3>🌟 Sign up to see your drawing level</h3>
+                      <ul>
+                        <li>See your AI drawing score</li>
+                        <li>Get tips to improve</li>
+                        <li>Draw unlimited — free</li>
+                      </ul>
+                      <div className="guest-submit-actions">
+                        <Link to="/signup" className="button button-primary">Sign up free →</Link>
+                        <Link to="/login" className="button button-secondary">Sign in</Link>
+                      </div>
+                    </div>
+                    <div className="result-actions">
+                      {guestRemaining > 0 && (
                         <button
                           type="button"
                           className="button button-secondary"
                           onClick={() => (effectiveCurrentMode === "bonus" ? surpriseAgain() : changeFruit())}
                         >
-                          Draw another
+                          Keep drawing ({guestRemaining} free left)
                         </button>
                       )}
                     </div>
                   </>
                 )}
-
-                {submitError && <p className="form-error" role="alert">{submitError}</p>}
               </div>
-            ) : null}
-          </DrawingCanvas>
+            </section>
+          )
         ) : (
           <>
             <CanvasPlaceholder
               message={
                 step === "mode"
-                  ? "Pick a learning mode to begin!"
+                  ? "Pick a mode to start drawing."
                   : step === "fruit"
-                    ? "Choose a real fruit picture to draw!"
-                    : "Ready to draw? Press Start Drawing!"
+                    ? "Pick a fruit to draw."
+                    : "Ready! Press Start Drawing."
               }
             />
             <aside className="setup-panel">
@@ -458,10 +493,10 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
                 <>
                   <div className="learn-hero-blurb">
                     <span className="eyebrow">LEARN TO DRAW</span>
-                    <h2>Draw, color &amp; level up!</h2>
-                    <p>Follow real fruit photos, use fun kid-friendly tools, and submit to see your score improve over time.</p>
+                    <h2>Draw a fruit. Get your score.</h2>
+                    <p>Draw with a real fruit photo. Get an AI score. Track progress.</p>
                   </div>
-                  <ModePicker onSelect={onSelectMode} usage={usage} />
+                  <ModePicker onSelect={onSelectMode} usage={usage} isSignedIn={isSignedIn} guestRemaining={isSignedIn ? null : guestRemaining} />
                 </>
               )}
               {step === "fruit" && <FruitPicker mode={effectiveCurrentMode} onSelect={chooseFruit} />}
@@ -515,6 +550,22 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
           </>
         )}
       </div>
+      {guestLocked && (
+        <section className="auth-gate-card guest-gate-overlay" aria-label="Sign up to keep drawing">
+          <div className="gate-icon" aria-hidden="true">🎨</div>
+          <h2>Sign up now to see your drawing level!</h2>
+          <p>
+            You&apos;ve completed your {GUEST_DRAW_LIMIT} free drawings — awesome work!
+            Create a free account to see your AI drawing report, track your improvement,
+            and keep learning to draw with us.
+          </p>
+          <div className="contribute-auth-actions">
+            <Link to="/signup" className="button button-primary">Sign up free →</Link>
+            <Link to="/login" className="button button-secondary">Sign in</Link>
+          </div>
+          <p className="guest-trial-note">Free forever · learn step by step · track every sketch</p>
+        </section>
+      )}
     </main>
   );
 }

@@ -30,6 +30,7 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   const [toast, setToast] = useState("");
   const [saved, setSaved] = useState(false);
+  const [refHidden, setRefHidden] = useState(false);
   const toastTimer = useRef(null);
 
   const showToast = (message) => {
@@ -210,53 +211,13 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(
   });
 
   return (
-    <section className="drawing-card" aria-label={title}>
-      <div className="canvas-area">
-        <canvas
-          ref={canvasRef}
-          className={`drawing-surface ${tool === "eraser" ? "is-erasing" : ""}`}
-          aria-label={`${fruit.name} drawing canvas. Use a mouse, touch, or stylus to draw.`}
-          onPointerDown={startStroke}
-          onPointerMove={continueStroke}
-          onPointerUp={finishStroke}
-          onPointerCancel={finishStroke}
-        />
-        {toast && <div className="canvas-toast" role="status">{toast}</div>}
-        {!strokes.length && !activeStroke && (
-          <div className="canvas-empty-hint" aria-hidden="true">
-            <p>Draw your {fruit.name} here! Try colors, crayon, rainbow or glitter ✨</p>
-          </div>
-        )}
-      </div>
-
-      <aside className="canvas-side-panel">
+    <section className="drawing-card studio-card" aria-label={title}>
+      {/* LEFT: all drawing tools, no scrolling needed */}
+      <aside className="studio-tools" aria-label="Drawing tools">
         <div className="sidebar-heading">
-          <strong>Drawing studio</strong>
+          <strong>Drawing tools</strong>
           <span>{strokes.length} {strokes.length === 1 ? "stroke" : "strokes"}</span>
         </div>
-
-        {mode === "practice" ? (
-          <div className="reference-image is-real-photo">
-            <fruit.Art />
-          </div>
-        ) : (
-          <div className={`challenge-target challenge-${mode}`}>
-            <span aria-hidden="true">{mode === "test" ? "Draw from memory:" : "Surprise fruit:"}</span>
-            <strong>{fruit.name}</strong>
-            <small>{mode === "test" ? "Submit when done to see your level!" : "Have fun — submit to reveal your score!"}</small>
-          </div>
-        )}
-
-        <div className="fruit-name-label">{fruit.name}</div>
-
-        {mode === "practice" && fruit.steps?.length > 0 && (
-          <ol className="fruit-mini-tips" aria-label={`How to draw ${fruit.name}`}>
-            {fruit.steps.map((tip, idx) => (
-              <li key={idx}>{tip}</li>
-            ))}
-          </ol>
-        )}
-
         <Toolbar
           tool={tool}
           onToolChange={setTool}
@@ -277,12 +238,77 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(
           canClear={strokes.length > 0}
           compact
         />
-
         <div className="canvas-actions">
           <button type="button" className="save-button" onClick={savePng} disabled={!strokes.length}>
             <DownloadIcon /> {saved ? "Saved ✓" : "Save PNG"}
           </button>
         </div>
+      </aside>
+
+      {/* CENTER: the canvas */}
+      <div className="canvas-area">
+        <canvas
+          ref={canvasRef}
+          className={`drawing-surface ${tool === "eraser" ? "is-erasing" : ""}`}
+          aria-label={`${fruit.name} drawing canvas. Use a mouse, touch, or stylus to draw.`}
+          onPointerDown={startStroke}
+          onPointerMove={continueStroke}
+          onPointerUp={finishStroke}
+          onPointerCancel={finishStroke}
+        />
+        {toast && <div className="canvas-toast" role="status">{toast}</div>}
+        {!strokes.length && !activeStroke && (
+          <div className="canvas-empty-hint" aria-hidden="true">
+            <p>Draw your {fruit.name} here! Try colors, crayon, rainbow or glitter ✨</p>
+          </div>
+        )}
+      </div>
+
+      {/* RIGHT: fruit reference in the corner + allowance + submit/report */}
+      <aside className="worker-side-panel" aria-label="Reference and submit">
+        <div className="reference-corner">
+          <div className="reference-corner-head">
+            <strong>{mode === "practice" ? "Reference photo" : "Your target"}</strong>
+            {mode === "practice" && (
+              <button
+                type="button"
+                className="reference-hide"
+                onClick={() => setRefHidden((v) => !v)}
+                aria-pressed={refHidden}
+                title={refHidden ? "Show the reference photo on the canvas" : "Hide the reference photo on the canvas"}
+              >
+                {refHidden ? "Show" : "Hide"}
+              </button>
+            )}
+          </div>
+
+          {mode === "practice" ? (
+            <div className={`reference-image is-real-photo${refHidden ? " is-hidden" : ""}`}>
+              {refHidden ? (
+                <span className="reference-hidden-note">🙈 Hidden — try drawing from memory!</span>
+              ) : (
+                <fruit.Art />
+              )}
+            </div>
+          ) : (
+            <div className={`challenge-target challenge-${mode}`}>
+              <span aria-hidden="true">{mode === "test" ? "Draw from memory:" : "Surprise fruit:"}</span>
+              <strong>{fruit.name}</strong>
+              <small>{mode === "test" ? "Submit when done to see your level!" : "Have fun — submit to reveal your score!"}</small>
+            </div>
+          )}
+
+          <div className="fruit-name-label">{fruit.name}</div>
+
+          {mode === "practice" && fruit.steps?.length > 0 && !refHidden && (
+            <ol className="fruit-mini-tips" aria-label={`How to draw ${fruit.name}`}>
+              {fruit.steps.map((tip, idx) => (
+                <li key={idx}>{tip}</li>
+              ))}
+            </ol>
+          )}
+        </div>
+
         {children}
       </aside>
     </section>

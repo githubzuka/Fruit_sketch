@@ -8,66 +8,66 @@ import { useEffect } from "react";
 export const SITE = {
   name: "FruitSketch",
   url: "https://fruitsketch.app",
-  baseTitle: "FruitSketch — Learn to Draw Fruit Sketches Online for Kids",
+  baseTitle: "FruitSketch — Learn to Draw Fruit Sketches Online, Free",
   baseDescription:
-    "FruitSketch is a free, kid-friendly drawing app. Practice fruit sketches in Training mode, test your memory in Test mode, or contribute drawings to a community dataset.",
+    "Learn to draw fruit sketches online — free. Draw with a real fruit photo, get an AI drawing score, track your progress. 3 free tries, no sign-up.",
   ogImage: "/og-image.png",
 };
 
 export const PAGE_META = {
   "/": {
-    title: "FruitSketch — Free Fruit Drawing App for Kids",
+    title: "Fruit Sketch Drawing Online — Free, with AI Score | FruitSketch",
     description:
-      "Pick a drawing mode, choose a fruit, and sketch on a free canvas. Training, Test, and Surprise modes make learning to draw fun for kids and beginners.",
+      "Draw fruit sketches online — free. Pick a fruit, draw with the reference photo, get an AI sketch score. Training, Test & Surprise modes.",
     canonical: "/",
-    robots: "index, follow",
+    robots: "index, follow, max-image-preview:large, max-snippet:-1",
     jsonLd: {
       "@type": "WebPage",
-      name: "FruitSketch — Draw, Learn, Contribute",
+      name: "Fruit Sketch Drawing Online",
       description:
-        "Practice fruit sketching in Training, Test, or Surprise mode with a free online canvas.",
+        "Free fruit drawing app. Draw apple, banana, strawberry and more — get an AI sketch score and track your progress.",
     },
   },
   "/fruits": {
-    title: "Fruit Library — Browse Fruits to Sketch | FruitSketch",
+    title: "Fruits to Draw — Apple, Banana, Strawberry & More | FruitSketch",
     description:
-      "Browse every fruit available to draw, from apples and bananas to watermelons. Pick one and open the canvas to start sketching right away.",
+      "Browse fruits to draw: apple, banana, strawberry, watermelon, pineapple, grapes and more. Pick one, draw it free. Sketch reference included.",
     canonical: "/fruits",
     robots: "index, follow",
     jsonLd: {
       "@type": "CollectionPage",
-      name: "Fruit Library",
-      description: "Browse fruits to sketch, then open the canvas to draw them.",
+      name: "Fruits to Draw",
+      description: "Apple, banana, strawberry, watermelon, pineapple, grapes and more — pick one and draw it free.",
     },
   },
   "/design": {
-    title: "Start a New Design — Blank Canvas & Fruit Templates | FruitSketch",
+    title: "Free Drawing Canvas — Sketch Online | FruitSketch",
     description:
-      "Begin a new drawing from a blank canvas or pick a fruit template as a starter. Perfect for free drawing practice or a fresh idea.",
+      "Open a free online drawing canvas or pick a fruit template. Draw with pencil, brush, crayon and more. Save your sketch as PNG.",
     canonical: "/design",
     robots: "index, follow",
     jsonLd: {
       "@type": "WebPage",
-      name: "Start a New Design",
-      description: "Open a blank canvas or choose a fruit template to start drawing.",
+      name: "Free Drawing Canvas",
+      description: "Blank drawing canvas and fruit templates for free online sketching.",
     },
   },
   "/about": {
-    title: "About FruitSketch — Learn Through Drawing",
+    title: "About FruitSketch — Free Fruit Drawing App",
     description:
-      "Learn how FruitSketch works: choose a mode, pick a fruit, draw with the tools, and submit your sketch. A calm, safe drawing space for children.",
+      "FruitSketch is a free fruit drawing app. Draw from a real fruit photo, get an AI sketch score, and track progress. Safe for kids.",
     canonical: "/about",
     robots: "index, follow",
     jsonLd: {
       "@type": "AboutPage",
       name: "About FruitSketch",
-      description: "A calm, structured drawing space where children learn to observe and create.",
+      description: "A free fruit drawing app: real fruit photo, simple drawing tools, AI sketch score.",
     },
   },
   "/contact": {
-    title: "Contact FruitSketch — Get in Touch",
+    title: "Contact FruitSketch — Help & Feedback",
     description:
-      "Questions or feedback about FruitSketch? Find out how to reach the team, sign in, and manage your account.",
+      "Questions or feedback? Contact the FruitSketch team — we reply as fast as we can.",
     canonical: "/contact",
     robots: "index, follow",
     jsonLd: {
@@ -77,15 +77,15 @@ export const PAGE_META = {
     },
   },
   "/contribute": {
-    title: "Contribute Sketches — Help Train the Dataset | FruitSketch",
+    title: "Contribute Sketches — Help Add to the Fruit Dataset | FruitSketch",
     description:
-      "Sketch objects and contribute drawings to a community dataset. Each completed set of sketches counts toward a dataset, and top contributors are featured.",
+      "Contribute sketches online. Draw 5 sketches per fruit = 1 dataset. Best contributors get featured.",
     canonical: "/contribute",
     robots: "index, follow",
     jsonLd: {
       "@type": "WebPage",
       name: "Contribute Sketches",
-      description: "Contribute drawings to a community dataset and see top contributors.",
+      description: "Contribute sketches to a community fruit dataset — 5 sketches per fruit = 1 dataset.",
     },
   },
   "/login": {

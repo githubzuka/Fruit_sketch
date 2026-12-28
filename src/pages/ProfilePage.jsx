@@ -11,13 +11,14 @@ const MODE_LABELS = Object.fromEntries(DRAWING_MODES.map((m) => [m.id, m.label])
 const MODE_EMOJI = Object.fromEntries(DRAWING_MODES.map((m) => [m.id, m.emoji]));
 
 function UsageBar({ mode, used, limit }) {
-  const remaining = Math.max(0, limit - used);
-  const pct = Math.min(100, (used / limit) * 100);
+  const unlimited = limit === null || limit === undefined;
+  const remaining = unlimited ? null : Math.max(0, limit - used);
+  const pct = unlimited ? 100 : Math.min(100, (used / limit) * 100);
   return (
-    <div className={`usage-row${remaining === 0 ? " is-full" : ""}`}>
+    <div className={`usage-row${!unlimited && remaining === 0 ? " is-full" : ""}`}>
       <div className="usage-row-head">
         <strong>{MODE_EMOJI[mode]} {MODE_LABELS[mode]} mode</strong>
-        <span>{used} / {limit} used · {remaining} left</span>
+        <span>{unlimited ? `${used} drawn · ♾ Unlimited` : `${used} / ${limit} used · ${remaining} left`}</span>
       </div>
       <div className="usage-bar" aria-hidden="true">
         <span style={{ width: `${pct}%` }} />
@@ -271,7 +272,9 @@ export default function ProfilePage({ onSignOut }) {
       <section className="profile-usage" aria-labelledby="usage-heading">
         <h2 id="usage-heading">Drawing allowance</h2>
         <p className="contribute-explain">
-          Every account gets {usage.limits.practice} drawings in each mode. Your progress and reports are saved automatically.
+          {usage.unlimited || usage.limits?.practice === null
+            ? "Draw as many times as you like — every sketch, score and level is tracked on this page automatically."
+            : `Every account gets ${usage.limits.practice} drawings in each mode. Your progress and reports are saved automatically.`}
         </p>
         {Object.keys(usage.used).map((mode) => (
           <UsageBar key={mode} mode={mode} used={usage.used[mode]} limit={usage.limits[mode]} />

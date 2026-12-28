@@ -86,9 +86,10 @@ usage_collection = db["usage"]                 # per-user drawing usage (2 per m
 
 IMAGES_PER_DATASET = 5
 
-# Each account may complete this many drawings in every drawing mode
-# (Training, Test, Surprise).
-DRAWINGS_PER_MODE = 2
+# Signed-in accounts can draw as many times as they like in every drawing mode
+# (Training, Test, Surprise). Only guests (not signed in) are limited — to 3
+# drawings, tracked in the browser (see src/data/guestTrial.js).
+DRAWINGS_PER_MODE = None
 DRAWING_MODES = ("practice", "test", "bonus")
 
 # Friendly emoji auto-selected for newly added objects (matched by keyword).
@@ -370,10 +371,16 @@ def usage_doc_for(email: str) -> dict:
 
 
 def usage_summary(counts: dict) -> dict:
+    """Per-mode drawing counts. Signed-in accounts are unlimited, so limits and
+    remaining are None (the UI shows "Unlimited")."""
     return {
         "limits": {mode: DRAWINGS_PER_MODE for mode in DRAWING_MODES},
         "used": counts,
-        "remaining": {mode: max(0, DRAWINGS_PER_MODE - counts.get(mode, 0)) for mode in DRAWING_MODES},
+        "remaining": {
+            mode: (max(0, DRAWINGS_PER_MODE - counts.get(mode, 0)) if DRAWINGS_PER_MODE is not None else None)
+            for mode in DRAWING_MODES
+        },
+        "unlimited": DRAWINGS_PER_MODE is None,
     }
 
 
@@ -515,7 +522,7 @@ def record_drawing_usage():
 
     email = user["email"]
     counts = usage_doc_for(email)
-    if counts[mode] >= DRAWINGS_PER_MODE:
+    if DRAWINGS_PER_MODE is not None and counts[mode] >= DRAWINGS_PER_MODE:
         return jsonify({
             "error": f"You have used all {DRAWINGS_PER_MODE} drawings in {mode} mode",
             **usage_summary(counts),

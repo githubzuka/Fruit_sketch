@@ -1,6 +1,6 @@
 import { DRAWING_MODES } from "../data/fruits";
 
-export default function ModePicker({ onSelect, usage }) {
+export default function ModePicker({ onSelect, usage, isSignedIn = false, guestRemaining = null }) {
   return (
     <section className="setup-section" aria-labelledby="mode-picker-title">
       <p className="setup-step">STEP 1</p>
@@ -9,7 +9,8 @@ export default function ModePicker({ onSelect, usage }) {
         {DRAWING_MODES.map((mode) => {
           const remaining = usage?.remaining?.[mode.id];
           const limit = usage?.limits?.[mode.id];
-          const full = remaining === 0;
+          const full = typeof remaining === "number" && remaining <= 0;
+          const unlimited = isSignedIn && (usage?.unlimited || limit === null || limit === undefined);
           return (
             <button
               type="button"
@@ -21,9 +22,19 @@ export default function ModePicker({ onSelect, usage }) {
               <span className="mode-option-copy">
                 <strong>{mode.label} mode</strong>
                 <small>{mode.hint}</small>
-                {limit !== undefined && remaining !== undefined && (
+                {isSignedIn && unlimited && (
+                  <span className="mode-remaining">♾ Unlimited drawings · progress tracked</span>
+                )}
+                {isSignedIn && !unlimited && limit !== undefined && remaining !== undefined && (
                   <span className={`mode-remaining${full ? " is-full" : ""}`}>
                     {full ? `All ${limit} drawings used` : `${remaining} of ${limit} drawings left`}
+                  </span>
+                )}
+                {!isSignedIn && guestRemaining !== null && (
+                  <span className={`mode-remaining${guestRemaining <= 0 ? " is-full" : ""}`}>
+                    {guestRemaining <= 0
+                      ? "Free trial finished — sign up to keep drawing"
+                      : `Free trial: ${guestRemaining} of 3 drawings left`}
                   </span>
                 )}
               </span>
