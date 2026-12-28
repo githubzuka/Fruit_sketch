@@ -49,7 +49,7 @@ export default function ChoosePage() {
           <span className="choose-emoji" aria-hidden="true">✏️</span>
           <h2>Contribute sketches</h2>
           <p>Draw objects and help grow the dataset — 5 sketches of one object = 1 dataset.</p>
-          {profile && (
+          {profile?.contributions && (
             <ul className="choose-usage">
               <li>Sketches contributed · {profile.contributions.total}</li>
               <li>Datasets completed · {profile.contributions.datasets}</li>

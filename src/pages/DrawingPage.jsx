@@ -205,7 +205,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
     } finally {
       setSubmitting(false);
     }
-  }, [drawMode, selectedFruit]);
+  }, [effectiveCurrentMode, selectedFruit, mode]);
 
   // Replay the guest's pending drawing right after they sign in.
   const submitDrawingRef = useRef(submitDrawing);
