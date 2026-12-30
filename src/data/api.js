@@ -130,6 +130,10 @@ export async function fetchAdminOverview() {
   return handle(await apiFetch(`${API_BASE}/admin/overview`, FETCH_OPTS));
 }
 
+export async function fetchAdminUser(email) {
+  return handle(await apiFetch(`${API_BASE}/admin/user/${encodeURIComponent(email)}`, FETCH_OPTS));
+}
+
 export async function featureContributor(name, featured) {
   return handle(await apiFetch(`${API_BASE}/admin/feature-contributor`, {
     method: "POST", credentials: "include",

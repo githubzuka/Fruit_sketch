@@ -196,6 +196,18 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
       // one is replayed after signup we record it under Training mode.
       const effectiveMode = modeOverride ?? drawMode ?? (strokes ? "practice" : mode);
 
+      const toolsUsed = {};
+      const colorsUsed = {};
+      if (Array.isArray(strokes)) {
+        for (const s of strokes) {
+          if (s?.tool) toolsUsed[s.tool] = (toolsUsed[s.tool] || 0) + 1;
+          if (s?.color && s.tool !== "eraser") {
+            const c = String(s.color).toLowerCase();
+            colorsUsed[c] = (colorsUsed[c] || 0) + 1;
+          }
+        }
+      }
+
       const reportPayload = pred
         ? {
           target_fruit: targetFruit?.id ?? "",
@@ -210,6 +222,8 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
           color_label: pred.colorAnalysis.dominantColorLabel,
           saturation: pred.colorAnalysis.meanSaturation,
           message: pred.evaluation.message,
+          tools_used: toolsUsed,
+          colors_used: colorsUsed,
           strokes,
         }
         : null;

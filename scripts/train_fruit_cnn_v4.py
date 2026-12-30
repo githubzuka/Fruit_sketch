@@ -129,41 +129,55 @@ def shape_features(img28):
 
 
 def keep_for_class(name, f):
-    """True if a sample's geometry matches the visual definition of the class."""
+    """True if a sample's geometry matches the visual definition of the class.
+
+    The three round-berry classes overlap heavily on QuickDraw, so each one is
+    mapped to a disjoint geometric signature:
+      grapes      -> a bunch: many small closed cells (>= 5)
+      blackberry  -> one berry or a tiny cluster of 1-3 cells, compact
+      blueberry   -> a single round berry (exactly 1 cell)
+    """
     if name == "grapes":
-        # a bunch: several small closed grapes, or a few grapes drawn as strokes
-        return f["cells"] >= 4 or (f["cells"] >= 3 and f["round_cells"] >= 3) \
-            or (f["cells"] >= 2 and f["round_cells"] >= 2 and f["strokes"] >= 3)
+        return f["cells"] >= 5 or (f["cells"] >= 4 and f["round_cells"] >= 4)
     if name == "blackberry":
-        # single round berry (1 cell) or a small cluster; not a grape bunch
-        return 1 <= f["cells"] <= 5 and f["round_cells"] >= 1 and f["ink"] >= 0.08
+        return 2 <= f["cells"] <= 3 and f["round_cells"] >= 2 and f["ink"] >= 0.1
     if name == "blueberry":
-        # one round berry or a few (2-4); no big bunch
-        return 1 <= f["cells"] <= 4 and f["round_cells"] >= 1 and f["ink"] >= 0.05
+        return f["cells"] == 1 and f["round_cells"] == 1 and f["ink"] >= 0.05
     # the other classes keep all samples (their labels are consistent enough)
     return True
 
 
+CLEAN_CACHE = os.path.join(ROOT, "FruitSketch_Dataset", "_clean_cache.npz")
+
+
 def load_clean_data():
+    """Load the pre-filtered index sets from _clean_cache.npz (built by
+    scripts/_build_clean_cache.py); falls back to filtering on the fly."""
     train_x, train_y, val_x, val_y = [], [], [], []
     rng = np.random.default_rng(SEED)
+    cache = np.load(CLEAN_CACHE) if os.path.exists(CLEAN_CACHE) else None
     for idx, cls in enumerate(CLASSES):
         arr = np.load(os.path.join(DOWNLOADS, f"{cls}.npy"), mmap_mode="r")
         n = len(arr)
-        order = rng.permutation(n)
-        kept = []
-        for i in order:
-            img = arr[i]
-            if keep_for_class(cls, shape_features(img)):
-                kept.append(i)
-                if len(kept) >= (VAL_PER_CLASS + 20000):
-                    break
+        if cache is not None:
+            kept = np.array(cache[cls], dtype=np.int64)
+            rng.shuffle(kept)
+        else:
+            order = rng.permutation(n)
+            kept = []
+            for i in order:
+                if keep_for_class(cls, shape_features(arr[i])):
+                    kept.append(i)
+                    if len(kept) >= (VAL_PER_CLASS + 20000):
+                        break
+            kept = np.array(kept)
+            rng.shuffle(kept)
         if len(kept) < VAL_PER_CLASS + 500:
             raise RuntimeError(f"Too few clean samples for {cls}: {len(kept)}")
-        kept = np.array(kept)
-        rng.shuffle(kept)
         val_idx = kept[:VAL_PER_CLASS]
         train_idx = kept[VAL_PER_CLASS:]
+        if len(train_idx) > 20000:
+            train_idx = train_idx[:20000]
 
         def to_torch(ii):
             s = np.array(arr[ii], dtype=np.float32) / 255.0
