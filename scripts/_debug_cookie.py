@@ -1,3 +1,4 @@
+"""Raw-socket login against the local API to see the exact Set-Cookie header."""
 import json
 import os
 import socket
