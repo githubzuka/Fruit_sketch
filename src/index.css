@@ -7817,3 +7817,475 @@ input:focus-visible {
   min-height: 0;
   grid-template-columns: none;
 }
+
+/* ------------------------------------------------------------------ */
+/*  AI Drawing Report (DrawingReport.jsx)                              */
+/*  Professional result card: drawing vs. real photo comparison,       */
+/*  score breakdown, top predictions, colour analysis and coaching.    */
+/* ------------------------------------------------------------------ */
+.drawing-report {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+}
+
+.drawing-report .eyebrow {
+  margin: 0;
+  color: #8577c4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.report-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.report-head-main {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.report-title {
+  margin: 2px 0 0;
+  color: #2c2459;
+  font-size: clamp(19px, 3.4vw, 25px);
+  line-height: 1.15;
+}
+
+.report-title-sep {
+  color: #b3a9e8;
+}
+
+.report-title-score {
+  color: #6453c4;
+}
+
+.report-mode {
+  margin: 4px 0 0;
+  color: #6a6488;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.report-score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #e2dcf5;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(46, 38, 94, 0.08);
+  flex: 0 1 auto;
+}
+
+.report-score-badge.tier-excellent { border-color: #bfe6cf; background: #f3fcf7; }
+.report-score-badge.tier-good { border-color: #c7dff5; background: #f2f8fe; }
+.report-score-badge.tier-practice { border-color: #f3dcb4; background: #fffaf0; }
+.report-score-badge.tier-bad { border-color: #f2c9c2; background: #fff5f3; }
+
+.report-score-emoji {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.report-score-text {
+  display: grid;
+  gap: 1px;
+}
+
+.report-score-text strong {
+  color: #2c2459;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+
+.report-score-text small {
+  color: #6a6488;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* --- Side-by-side comparison --- */
+.report-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e6e0f8;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #faf8ff 0%, #ffffff 100%);
+}
+
+.report-compare-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  min-width: 0;
+}
+
+.report-compare-frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #ded7f5;
+  background: #ffffff;
+}
+
+.report-compare-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.report-compare-user {
+  /* Checkerboard so a transparent drawing canvas reads clearly */
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #f1eefb 25%, transparent 25%, transparent 75%, #f1eefb 75%),
+    linear-gradient(45deg, #f1eefb 25%, transparent 25%, transparent 75%, #f1eefb 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.report-compare-real {
+  background: #f6f3ff;
+}
+
+.report-compare-empty {
+  font-size: 40px;
+  opacity: 0.6;
+}
+
+.report-compare-card figcaption {
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.report-compare-card figcaption strong {
+  color: #2c2459;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.report-compare-card figcaption span {
+  color: #7a749a;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.report-compare-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.report-similarity {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid #6453c4;
+  background: #ffffff;
+  color: #2c2459;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.report-similarity small {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.report-similarity.tier-excellent { border-color: #2c9c64; }
+.report-similarity.tier-good { border-color: #4a90d6; }
+.report-similarity.tier-practice { border-color: #e69d2c; }
+.report-similarity.tier-bad { border-color: #e06b5c; }
+
+.report-similarity-label {
+  color: #8577c4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* --- Verdict + score note --- */
+.report-verdict {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #f5f2ff;
+  color: #3d3670;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.report-score-note {
+  margin: -4px 0 0;
+  color: #5b5580;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* --- Breakdown + meters --- */
+.report-breakdown {
+  display: grid;
+  gap: 9px;
+}
+
+.report-metric {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.report-metric-label {
+  color: #5b5580;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.report-metric strong {
+  color: #2c2459;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-metric strong.is-up { color: #2c9c64; }
+.report-metric strong.is-down { color: #d4553f; }
+
+.report-meter {
+  height: 9px;
+  border-radius: 99px;
+  background: #ece8fa;
+  overflow: hidden;
+}
+
+.report-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8b7be8 0%, #6453c4 100%);
+}
+
+/* --- Top predictions --- */
+.report-top {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e6e0f8;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.report-section-title {
+  margin: 0;
+  color: #2c2459;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.report-top-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 1.1fr) minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.report-top-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #3d3670;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.report-top-photo {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #f3f0fc;
+}
+
+.report-top-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.report-top-row strong {
+  color: #2c2459;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Colour row + motivation --- */
+.report-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.report-colors .color-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.report-colors .color-badge.is-colorful { background: #eef9f2; color: #23794c; }
+.report-colors .color-badge.is-sketch { background: #f1effa; color: #4d4780; }
+
+.report-colors .color-meta {
+  color: #6a6488;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.report-motivation {
+  margin: 0;
+  color: #3d3670;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* --- Coaching tips --- */
+.report-tips {
+  padding: 12px 14px;
+  border: 1px solid #e6e0f8;
+  border-radius: 16px;
+  background: #fbfaff;
+}
+
+.report-tips ul {
+  margin: 8px 0 0;
+  padding: 0 0 0 18px;
+  display: grid;
+  gap: 5px;
+}
+
+.report-tips li {
+  color: #4d4780;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.report-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.report-watermark {
+  margin: 0;
+  text-align: center;
+  color: #a39dbe;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+/* --- Mobile: stack the comparison, tighter grid --- */
+@media (max-width: 560px) {
+  .report-compare {
+    padding: 10px;
+    gap: 6px;
+  }
+  .report-similarity {
+    width: 48px;
+    height: 48px;
+    font-size: 14px;
+  }
+  .report-similarity-label {
+    font-size: 9px;
+  }
+  .report-metric {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .report-top-row {
+    grid-template-columns: minmax(84px, 1fr) minmax(0, 1.2fr) auto;
+    gap: 6px;
+  }
+  .report-top-label {
+    font-size: 11.5px;
+  }
+  .report-title {
+    font-size: 18px;
+  }
+  .report-score-badge {
+    padding: 6px 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .report-compare {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 4px;
+    padding: 8px;
+  }
+  .report-compare-card figcaption strong {
+    font-size: 11.5px;
+  }
+  .report-compare-card figcaption span {
+    font-size: 10px;
+  }
+  .report-top-row {
+    grid-template-columns: minmax(72px, 1fr) minmax(0, 1fr) auto;
+  }
+}
+
+/* Print: clean report for sharing/saving */
+@media print {
+  body { background: #ffffff; }
+  .app-header, .confetti, .result-screen ~ *, .report-actions .button-light {
+    display: none !important;
+  }
+  .result-card, .result-screen {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .drawing-report { break-inside: avoid; }
+}

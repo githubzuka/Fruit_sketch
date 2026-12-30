@@ -131,19 +131,31 @@ function softmax(logits) {
 }
 
 function runForward(input28, meta, weights) {
-  const [l1, l2, l3, l4, l5] = meta.layers;
-  let x = conv2dRelu(input28, 1, 28, 28, weights, l1.weightOffset, l1.weightShape[0], l1.biasOffset);
-  let p = maxPool2d(x, 16, 28, 28); // 14x14
+  // Drive the whole network from the exported metadata: any number of
+  // Conv3x3 -> ReLU -> MaxPool2x2 blocks followed by Linear -> ReLU -> Linear.
+  // Channel counts come from weightShape, so a retrained model (24/48/48,
+  // 32/64/64/96, ...) runs in the browser without code changes.
+  const layers = meta.layers;
+  const firstLinear = layers.findIndex((l) => l.type === "linear");
+  const convs = layers.slice(0, firstLinear);
+  const [fc1, fc2] = layers.slice(firstLinear);
 
-  x = conv2dRelu(p.data, 16, p.H, p.W, weights, l2.weightOffset, l2.weightShape[0], l2.biasOffset);
-  p = maxPool2d(x, 32, p.H, p.W); // 7x7
+  let C = 1;
+  let H = 28;
+  let W = 28;
+  let data = input28;
+  for (const layer of convs) {
+    const outC = layer.weightShape[0];
+    const x = conv2dRelu(data, C, H, W, weights, layer.weightOffset, outC, layer.biasOffset);
+    const p = maxPool2d(x, outC, H, W);
+    data = p.data;
+    C = outC;
+    H = p.H;
+    W = p.W;
+  }
 
-  x = conv2dRelu(p.data, 32, p.H, p.W, weights, l3.weightOffset, l3.weightShape[0], l3.biasOffset);
-  p = maxPool2d(x, 32, p.H, p.W); // 3x3 -> 288
-
-  const h = linear(p.data, l4.weightShape[1], weights, l4.weightOffset, l4.weightShape[0], l4.biasOffset, true);
-  const logits = linear(h, l5.weightShape[1], weights, l5.weightOffset, l5.weightShape[0], l5.biasOffset, false);
-  return softmax(logits);
+  const h = linear(data, fc1.weightShape[1], weights, fc1.weightOffset, fc1.weightShape[0], fc1.biasOffset, true);
+  return softmax(linear(h, fc2.weightShape[1], weights, fc2.weightOffset, fc2.weightShape[0], fc2.biasOffset, false));
 }
 
 /* ------------------------------------------------------------------ */
@@ -359,8 +371,11 @@ function preprocessSource(source) {
   }
 
   const maxDim = Math.max(cropW, cropH);
-  const padFactor = 1.24;
-  const sqSize = Math.max(16, Math.round(maxDim * padFactor));
+  // QuickDraw training bitmaps are normalised so the drawing's longest side
+  // fills 26 of the 28 pixels (1px margin each side) — match that here, or
+  // every browser drawing arrives ~24% smaller than anything the CNN saw.
+  const padFactor = 26 / 28;
+  const sqSize = Math.max(16, Math.round(maxDim / padFactor));
   const offX = Math.floor((sqSize - cropW) / 2);
   const offY = Math.floor((sqSize - cropH) / 2);
 

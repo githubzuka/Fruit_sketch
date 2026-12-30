@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import DrawingCanvas from "../components/DrawingCanvas";
 import FruitPicker from "../components/FruitPicker";
 import ModePicker from "../components/ModePicker";
-import PredictionCard from "../components/PredictionCard";
+import DrawingReport from "../components/DrawingReport";
 import { DRAWING_MODES, FRUITS } from "../data/fruits";
 import { fetchDrawingUsage, recordDrawingUsage } from "../data/api";
 import { GUEST_DRAW_LIMIT, getGuestDraws, addGuestDraw, savePendingDrawing, getPendingDrawing, clearPendingDrawing } from "../data/guestTrial";
@@ -87,6 +87,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [prediction, setPrediction] = useState(null);
+  const [drawingImage, setDrawingImage] = useState(null);
   const [coachingTips, setCoachingTips] = useState([]);
   const [improvementDelta, setImprovementDelta] = useState(null);
   const [guestDraws, setGuestDraws] = useState(getGuestDraws);
@@ -166,6 +167,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
     try {
       let pred = null;
       let imageBlob = null;
+      let drawingSnapshot = null;
       const canvasEl = canvasRef.current?.getCanvas?.();
 
       if (canvasEl && targetFruit) {
@@ -176,6 +178,13 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
         } catch (err) {
           console.warn("Prediction skipped:", err.message);
         }
+        try {
+          // Snapshot the drawing so the report can show it next to the real fruit.
+          drawingSnapshot = canvasEl.toDataURL("image/png");
+        } catch {
+          drawingSnapshot = null;
+        }
+        setDrawingImage(drawingSnapshot);
         try {
           imageBlob = await canvasRef.current.toBlob("image/png");
         } catch {
@@ -276,6 +285,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
     setSubmitted(false);
     setGuestPromptOpen(false);
     setPrediction(null);
+    setDrawingImage(null);
     setCoachingTips([]);
     setImprovementDelta(null);
     setSubmitError("");
@@ -297,6 +307,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
     setSubmitted(false);
     setGuestPromptOpen(false);
     setPrediction(null);
+    setDrawingImage(null);
     setCoachingTips([]);
     setImprovementDelta(null);
     setRestoredStrokes(null);
@@ -390,53 +401,35 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
                   </div>
                 ) : isSignedIn && prediction ? (
                   <>
-                    <div className="result-head">
-                      <p className="eyebrow">AI DRAWING REPORT</p>
-                      <h2>Your {selectedFruit.name} · {prediction.predicted.confidencePct}% match</h2>
-                      <p className="result-meta">
-                        {prediction.evaluation.rating} · Drawing level: {prediction.evaluation.level}
-                        {improvementDelta !== null
-                          ? improvementDelta > 0
-                            ? ` · +${improvementDelta}% vs last try`
-                            : improvementDelta === 0
-                              ? " · steady"
-                              : ` · ${improvementDelta}% vs last try`
-                          : ""}
-                      </p>
-                    </div>
-                    <PredictionCard
+                    <DrawingReport
                       result={prediction}
+                      drawingImage={drawingImage}
                       improvementDelta={improvementDelta}
                       targetFruit={selectedFruit}
-                      compact
+                      coachingTips={coachingTips}
+                      modeLabel={modeDetails?.label ?? ""}
+                      footerAction={
+                        <>
+                          <p className="submit-confirmation" role="status">
+                            Saved to your profile · {unlimited
+                              ? "unlimited drawings"
+                              : modeRemaining !== null
+                                ? `${modeRemaining} left in ${modeDetails.label}`
+                                : ""}
+                          </p>
+                          <div className="result-actions">
+                            <button
+                              type="button"
+                              className="button button-primary"
+                              onClick={() => (effectiveCurrentMode === "bonus" ? surpriseAgain() : changeFruit())}
+                            >
+                              Draw another
+                            </button>
+                            <Link to="/profile" className="button button-light">View progress</Link>
+                          </div>
+                        </>
+                      }
                     />
-                    {coachingTips.length > 0 && (
-                      <div className="coaching-tips" role="note" aria-label="Tips to draw better">
-                        <strong>Make it even better:</strong>
-                        <ul>
-                          {coachingTips.map((tip, i) => (
-                            <li key={i}>{tip}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    <p className="submit-confirmation" role="status">
-                      Saved to your profile · {unlimited
-                        ? "unlimited drawings"
-                        : modeRemaining !== null
-                          ? `${modeRemaining} left in ${modeDetails.label}`
-                          : ""}
-                    </p>
-                    <div className="result-actions">
-                      <button
-                        type="button"
-                        className="button button-primary"
-                        onClick={() => (effectiveCurrentMode === "bonus" ? surpriseAgain() : changeFruit())}
-                      >
-                        Draw another
-                      </button>
-                      <Link to="/profile" className="button button-light">View progress</Link>
-                    </div>
                   </>
                 ) : (
                   <>
