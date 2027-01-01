@@ -1,12 +1,12 @@
 /**
  * DrawingReport — the full "AI Drawing Report" shown after a drawing is
- * submitted. Shows the user's drawing side by side with the real fruit photo,
+ * submitted. Shows the user's drawing side by side with the fruit drawing,
  * a similarity breakdown, top-3 AI predictions, colour analysis, coaching
  * tips and a progress row — with a professional, printable, mobile-friendly
  * layout and schema.org structured data (ItemList) for SEO.
  */
+import FruitIcon from "./FruitIcon";
 import { useMemo } from "react";
-import { FruitPhoto } from "./FruitArt";
 
 export function reportScoreFor(result) {
   if (!result) return 0;
@@ -115,11 +115,11 @@ export default function DrawingReport({
 
         <figure className="report-compare-card">
           <div className="report-compare-frame report-compare-real">
-            <FruitPhoto id={targetPhotoId} alt={`Real ${targetLabel} photo`} />
+            <FruitIcon id={targetPhotoId} alt={`${targetLabel} drawing`} />
           </div>
           <figcaption>
             <strong>Real {targetLabel}</strong>
-            <span>Reference photo</span>
+            <span>Reference drawing</span>
           </figcaption>
         </figure>
       </div>
@@ -159,7 +159,7 @@ export default function DrawingReport({
         {top3.map((item) => (
           <div key={item.id} className="report-top-row">
             <span className="report-top-label">
-              <span className="report-top-photo" aria-hidden="true"><FruitPhoto id={item.id} alt="" /></span>
+              <span className="report-top-photo" aria-hidden="true"><FruitIcon id={item.id} /></span>
               {item.label}
             </span>
             <div className="report-meter" aria-hidden="true">

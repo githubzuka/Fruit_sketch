@@ -1,3 +1,4 @@
+import FruitIcon from "./FruitIcon";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { PlusIcon, BasketIcon, EaselIcon, PersonIcon, BrushIcon, InfoIcon, EnvelopeIcon, ChevronDownIcon, HouseIcon, MenuIcon, CloseIcon } from "./Icons";
@@ -86,7 +87,7 @@ export default function Header({
         <Logo />
         <span className="brand-text">
           <span className="brand-title">Fruit Sketch</span>
-          <span className="brand-tagline">Draw &amp; Learn 🍎</span>
+          <span className="brand-tagline">Draw &amp; Learn <span className="tagline-icon"><FruitIcon id="apple" /></span></span>
         </span>
       </Link>
 

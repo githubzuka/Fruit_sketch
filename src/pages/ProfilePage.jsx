@@ -1,10 +1,10 @@
+import FruitIcon from "../components/FruitIcon";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchProfile } from "../data/api";
 import { DRAWING_MODES } from "../data/fruits";
 import { FRUIT_META } from "../ml/fruitPredictor";
 import BackHomeLink from "../components/BackHomeLink";
-import { FruitPhoto } from "../components/FruitArt";
 import StrokesPreview from "../components/StrokesPreview";
 
 const MODE_LABELS = Object.fromEntries(DRAWING_MODES.map((m) => [m.id, m.label]));
@@ -50,7 +50,7 @@ function TrendBanner({ improvement }) {
           cls: "is-practice",
           icon: "💪",
           title: "Keep practicing — you've got this!",
-          text: "Every artist has warm-up days! Try Training mode with the real fruit photo and watch your score jump back up.",
+          text: "Every artist has warm-up days! Try Training mode with the fruit drawing and watch your score jump back up.",
         }
         : {
           cls: "is-first",
@@ -187,7 +187,7 @@ export default function ProfilePage({ onSignOut }) {
                   />
                 </div>
                 <span className="score-bar-label">
-                  <FruitPhoto id={r.target_fruit || r.predicted_fruit} alt="" />
+                  <FruitIcon id={r.target_fruit || r.predicted_fruit} />
                 </span>
               </div>
             ))}
@@ -198,7 +198,7 @@ export default function ProfilePage({ onSignOut }) {
               {improvement.by_fruit.map((item) => (
                 <div key={item.fruit} className="fruit-progress-card">
                   <span className="fruit-progress-photo">
-                    <FruitPhoto id={item.fruit} alt={FRUIT_META[item.fruit]?.label || item.fruit} />
+                    <FruitIcon id={item.fruit} />
                   </span>
                   <span className="fruit-progress-name">
                     {FRUIT_META[item.fruit]?.label || item.fruit}
@@ -235,14 +235,14 @@ export default function ProfilePage({ onSignOut }) {
                   ) : r.strokes?.length ? (
                     <StrokesPreview strokes={r.strokes} title={`${r.target_fruit || r.predicted_fruit} drawing`} />
                   ) : (
-                    <FruitPhoto id={r.predicted_fruit || r.target_fruit} alt={r.predicted_label || "Fruit"} />
+                    <FruitIcon id={r.predicted_fruit || r.target_fruit} />
                   )}
                 </div>
                 <div className="report-body">
                   <div className="report-head">
                     <strong className="report-title">
                       <span className="report-title-photo">
-                        <FruitPhoto id={r.predicted_fruit || r.target_fruit} alt="" />
+                        <FruitIcon id={r.predicted_fruit || r.target_fruit} />
                       </span>
                       {r.predicted_label || r.predicted_fruit}
                     </strong>

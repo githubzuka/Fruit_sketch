@@ -9,7 +9,7 @@ export default function FruitPicker({ mode, onSelect }) {
       <h2 id="fruit-picker-title">{isTraining ? "Pick a fruit to learn" : "Pick your fruit challenge"}</h2>
       <p className="setup-description">
         {isTraining
-          ? "Its colorful photo & step-by-step tips stay right beside your canvas!"
+          ? "Its colorful drawing & step-by-step tips stay right beside your canvas!"
           : "Remember what it looks like, draw it from memory, and submit to see your drawing level!"}
       </p>
       <div className="fruit-picker-grid">

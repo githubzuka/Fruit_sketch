@@ -7,7 +7,7 @@ export default function AboutPage() {
     {
       step: "Step 1",
       title: "Choose your learning mode",
-      text: "Pick Training to follow a real colorful fruit photo with step-by-step tips, Test to draw from memory, or Surprise for a fun mystery challenge.",
+      text: "Pick Training to follow a colorful fruit drawing with step-by-step tips, Test to draw from memory, or Surprise for a fun mystery challenge.",
     },
     {
       step: "Step 2",

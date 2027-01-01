@@ -1,4 +1,4 @@
-import { FruitPhoto } from "./FruitArt";
+import FruitIcon from "./FruitIcon";
 
 export default function PredictionCard({ result, improvementDelta = null, compact = false, targetFruit = null }) {
   if (!result) return null;
@@ -14,7 +14,7 @@ export default function PredictionCard({ result, improvementDelta = null, compac
       <div className="prediction-head">
         <div className="prediction-main">
           <span className="prediction-photo" aria-hidden="true">
-            <FruitPhoto id={predicted.id} alt={`${predicted.label} photo`} />
+            <FruitIcon id={predicted.id} />
           </span>
           <div>
             <p className="prediction-kicker">AI DRAWING REPORT</p>
@@ -70,7 +70,7 @@ export default function PredictionCard({ result, improvementDelta = null, compac
           <div key={item.id} className="prediction-bar-row">
             <span className="prediction-bar-label">
               <span className="prediction-bar-photo" aria-hidden="true">
-                <FruitPhoto id={item.id} alt="" />
+                <FruitIcon id={item.id} />
               </span>
               {item.label}
             </span>

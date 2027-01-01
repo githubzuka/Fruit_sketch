@@ -1,3 +1,4 @@
+import { fruitIconUrl } from "../components/FruitIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -112,7 +113,7 @@ function ObjectPicker({ objects, onPick, onAddObject }) {
               </div>
               <div className="contribute-fruit-info">
                 <strong>
-                  {refPhoto ? null : `${objectEmoji(object.slug, object.emoji)} `}
+                  {refPhoto || fruitIconUrl(object.slug) ? null : `${objectEmoji(object.slug, object.emoji)} `}
                   {object.name}
                 </strong>
                 <span className="contribute-count">
@@ -197,7 +198,7 @@ function SketchStudio({ object, onBack, onDone, isNew = false }) {
   const emoji = objectEmoji(object.slug, object.emoji);
   const complete = count >= IMAGES_PER_DATASET;
   const refPhoto = referencePhotoFor(object.slug);
-  const refSrc = refPhoto?.src ?? object.reference_url ?? null;
+  const refSrc = fruitIconUrl(object.slug) ?? refPhoto?.src ?? object.reference_url ?? null;
 
   useEffect(() => {
     canvasAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -236,7 +237,7 @@ function SketchStudio({ object, onBack, onDone, isNew = false }) {
       <div className="studio-head">
         <div className="studio-head-left">
           <button type="button" className="text-button studio-back" onClick={onBack}>← All objects</button>
-          <h2>{emoji} {isNew ? "New object: " : "Sketch: "}{object.name}</h2>
+          <h2>{fruitIconUrl(object.slug) ? "" : emoji} {isNew ? "New object: " : "Sketch: "}{object.name}</h2>
           <p className="contribute-explain studio-sub">
             {isNew
               ? "Your object is ready — make the first sketch!"

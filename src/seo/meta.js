@@ -10,7 +10,7 @@ export const SITE = {
   url: "https://fruitsketch.app",
   baseTitle: "FruitSketch — Learn to Draw Fruit Sketches Online, Free",
   baseDescription:
-    "Learn to draw fruit sketches online — free. Draw with a real fruit photo, get an AI drawing score, track your progress. 3 free tries, no sign-up.",
+    "Learn to draw fruit sketches online — free. Draw with a fruit drawing, get an AI drawing score, track your progress. 3 free tries, no sign-up.",
   ogImage: "/og-image.png",
 };
 
@@ -18,7 +18,7 @@ export const PAGE_META = {
   "/": {
     title: "Fruit Sketch Drawing Online — Free, with AI Score | FruitSketch",
     description:
-      "Draw fruit sketches online — free. Pick a fruit, draw with the reference photo, get an AI sketch score. Training, Test & Surprise modes.",
+      "Draw fruit sketches online — free. Pick a fruit, draw with the reference drawing, get an AI sketch score. Training, Test & Surprise modes.",
     canonical: "/",
     robots: "index, follow, max-image-preview:large, max-snippet:-1",
     jsonLd: {
@@ -55,13 +55,13 @@ export const PAGE_META = {
   "/about": {
     title: "About FruitSketch — Free Fruit Drawing App",
     description:
-      "FruitSketch is a free fruit drawing app. Draw from a real fruit photo, get an AI sketch score, and track progress. Safe for kids.",
+      "FruitSketch is a free fruit drawing app. Draw from a fruit drawing, get an AI sketch score, and track progress. Safe for kids.",
     canonical: "/about",
     robots: "index, follow",
     jsonLd: {
       "@type": "AboutPage",
       name: "About FruitSketch",
-      description: "A free fruit drawing app: real fruit photo, simple drawing tools, AI sketch score.",
+      description: "A free fruit drawing app: fruit drawing, simple drawing tools, AI sketch score.",
     },
   },
   "/contact": {

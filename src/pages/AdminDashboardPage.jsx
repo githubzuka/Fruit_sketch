@@ -1,3 +1,4 @@
+import FruitIcon from "../components/FruitIcon";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -208,7 +209,7 @@ function fmtRelative(iso) {
 function fruitLabel(slug) {
   const key = String(slug || "").toLowerCase();
   const meta = FRUIT_META[key];
-  return meta ? `${meta.emoji} ${meta.label}` : key ? key.replace(/-/g, " ") : "—";
+  return meta ? meta.label : key ? key.replace(/-/g, " ") : "—";
 }
 
 function toolLabel(tool) {
@@ -475,7 +476,7 @@ function UserDetailDrawer({
                           title={`${fruitLabel(r.fruit)} · ${r.confidence}% · ${r.rating}`}
                         />
                       </div>
-                      <span className="score-bar-label">{FRUIT_META[r.fruit]?.emoji || "🎨"}</span>
+                      <span className="score-bar-label">{FRUIT_META[r.fruit] ? <FruitIcon id={r.fruit} alt={FRUIT_META[r.fruit].label} /> : "🎨"}</span>
                     </div>
                   ))}
                 </div>
@@ -515,7 +516,7 @@ function UserDetailDrawer({
                         {r.image_url ? (
                           <img src={r.image_url} alt={r.predicted_label || r.target_fruit} loading="lazy" />
                         ) : (
-                          <span className="report-thumb-emoji">{FRUIT_META[r.predicted_fruit]?.emoji || "🎨"}</span>
+                          <span className="report-thumb-emoji">{FRUIT_META[r.predicted_fruit] ? <FruitIcon id={r.predicted_fruit} /> : "🎨"}</span>
                         )}
                       </div>
                       <div className="report-body">
@@ -774,8 +775,6 @@ export default function AdminDashboardPage() {
 
       {/* KPI Strip */}
       <section className="adm-kpi-grid" aria-label="Platform key metrics">
-        <article className="adm-kpi-card"><span>Total Users</span><strong>{totals.users}</strong><small>{totals.artists} artists · {totals.parents} parents</small></article>
-        <article className="adm-kpi-card"><span>Active Users</span><strong>{totals.active_users ?? 0}</strong><small>drawn or uploaded</small></article>
         <article className="adm-kpi-card"><span>Practice Drawings</span><strong>{totals.practice_drawings ?? 0}</strong><small>with AI reports</small></article>
         <article className="adm-kpi-card"><span>Dataset Uploads</span><strong>{totals.uploads}</strong><small>{totals.completed_datasets ?? 0} datasets done</small></article>
         <article className="adm-kpi-card"><span>Average Score</span><strong>{totals.practice_drawings ? `${totals.avg_score}%` : "—"}</strong><small>{totals.match_rate ?? 0}% target match</small></article>
@@ -950,14 +949,139 @@ export default function AdminDashboardPage() {
                     <div className="score-bar-shell">
                       <span className={`score-bar-fill tier-${pt.tier}`} style={{ height: `${Math.max(8, pt.confidence)}%` }} />
                     </div>
-                    <span className="score-bar-label">{FRUIT_META[pt.fruit]?.emoji || "🎨"}</span>
+                    <span className="score-bar-label">{FRUIT_META[pt.fruit] ? <FruitIcon id={pt.fruit} alt={FRUIT_META[pt.fruit].label} /> : "🎨"}</span>
                   </button>
                 ))}
               </div>
             </section>
           )}
+        </div>
+      )}
 
-          <section className="admin-card adm-panel adm-span-2">
+      {/* ---------------- USERS TAB ---------------- */}
+      {tab === "users" && (
+        <>
+          <section className="adm-kpi-grid adm-user-kpis" aria-label="User metrics">
+            <article className="adm-kpi-card"><span>Total Users</span><strong>{totals.users}</strong><small>{totals.artists} artists · {totals.parents} parents</small></article>
+            <article className="adm-kpi-card"><span>Active Users</span><strong>{totals.active_users ?? 0}</strong><small>drawn or uploaded</small></article>
+          </section>
+
+          <section className="admin-card adm-panel" aria-label="All registered customers">
+            <div className="adm-toolbar">
+              <input
+                type="search"
+                className="adm-search"
+                placeholder="Search name or email…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <div className="adm-filter-pills">
+                {[
+                  { id: "all", label: `All (${totals.users})` },
+                  { id: "user", label: `Artists (${totals.artists})` },
+                  { id: "parent", label: `Parents (${totals.parents})` },
+                  { id: "admin", label: `Admins (${totals.admins})` },
+                ].map((pill) => (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    className={roleFilter === pill.id ? "adm-fpill is-active" : "adm-fpill"}
+                    onClick={() => setRoleFilter(pill.id)}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
+              <select
+                className="adm-sort"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort users"
+              >
+                <option value="active">Sort: Most active</option>
+                <option value="score">Sort: Highest avg score</option>
+                <option value="improved">Sort: Most improved</option>
+                <option value="uploads">Sort: Most uploads</option>
+                <option value="newest">Sort: Newest</option>
+              </select>
+            </div>
+
+            <div className="adm-table-wrap">
+              <table className="adm-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Activity Progress</th>
+                    <th>Score &amp; Trend</th>
+                    <th>Draws Most</th>
+                    <th>Uses Most</th>
+                    <th>Last Active</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredUsers.map((u) => {
+                    const totalAct = u.practice_count + u.contributions.total;
+                    const actPct = Math.round((totalAct / maxActivity) * 100);
+                    return (
+                      <tr key={u.email} onClick={() => openUser(u.email)} className="adm-user-row">
+                        <td>
+                          <div className="adm-cell-user">
+                            <span className="adm-avatar-sm" aria-hidden="true">{String(u.name || "?").slice(0, 1).toUpperCase()}</span>
+                            <div>
+                              <strong>
+                                {u.name} <span className={`role-badge role-${u.role}`}>{u.role}</span>
+                              </strong>
+                              <small>{u.email}</small>
+                              {u.child_email && <small className="adm-rel-hint">↳ Child: {u.child_email}</small>}
+                              {u.parent_emails?.length > 0 && <small className="adm-rel-hint">↳ {u.parent_emails.length} linked parent{u.parent_emails.length === 1 ? "" : "s"}</small>}
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="adm-cell-prog">
+                            <small>{u.practice_count} practice · {u.contributions.total} uploads</small>
+                            <div className="adm-prog-track"><span className="adm-prog-fill tone-indigo" style={{ width: `${Math.max(totalAct ? 6 : 0, actPct)}%` }} /></div>
+                          </div>
+                        </td>
+                        <td>
+                          {u.practice_count ? (
+                            <div className="adm-cell-score">
+                              <strong>{u.avg_score}%</strong>
+                              <span className="level-pill-sm">{u.current_level}</span>
+                              {u.practice_count > 1 && (
+                                <span className={`delta-pill${u.delta > 0 ? " is-up" : u.delta < 0 ? " is-down" : ""}`}>
+                                  {u.delta > 0 ? `▲ +${u.delta}%` : u.delta < 0 ? `▼ ${u.delta}%` : "Steady"}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="adm-muted">No scores yet</span>
+                          )}
+                        </td>
+                        <td>{u.most_drawn_fruit ? fruitLabel(u.most_drawn_fruit.fruit) : <span className="adm-muted">—</span>}</td>
+                        <td>
+                          <div className="adm-cell-tools">
+                            <span>{u.most_used_tool ? toolLabel(u.most_used_tool.tool) : "—"}</span>
+                            {u.favorite_mode && (
+                              <small>{MODE_META[u.favorite_mode.mode]?.emoji} {MODE_META[u.favorite_mode.mode]?.label}</small>
+                            )}
+                          </div>
+                        </td>
+                        <td><small>{fmtRelative(u.last_active)}</small></td>
+                        <td className="adm-cell-cta"><span>Inspect →</span></td>
+                      </tr>
+                    );
+                  })}
+                  {filteredUsers.length === 0 && (
+                    <tr><td colSpan={7} className="adm-muted" style={{ textAlign: "center", padding: 24 }}>No matching users found.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="admin-card adm-panel">
             <div className="adm-panel-head">
               <h2>Recent activity feed</h2>
               <small>Click any event to inspect the customer</small>
@@ -982,125 +1106,7 @@ export default function AdminDashboardPage() {
               ))}
             </ul>
           </section>
-        </div>
-      )}
-
-      {/* ---------------- USERS TAB ---------------- */}
-      {tab === "users" && (
-        <section className="admin-card adm-panel" aria-label="All registered customers">
-          <div className="adm-toolbar">
-            <input
-              type="search"
-              className="adm-search"
-              placeholder="Search name or email…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <div className="adm-filter-pills">
-              {[
-                { id: "all", label: `All (${totals.users})` },
-                { id: "user", label: `Artists (${totals.artists})` },
-                { id: "parent", label: `Parents (${totals.parents})` },
-                { id: "admin", label: `Admins (${totals.admins})` },
-              ].map((pill) => (
-                <button
-                  key={pill.id}
-                  type="button"
-                  className={roleFilter === pill.id ? "adm-fpill is-active" : "adm-fpill"}
-                  onClick={() => setRoleFilter(pill.id)}
-                >
-                  {pill.label}
-                </button>
-              ))}
-            </div>
-            <select
-              className="adm-sort"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort users"
-            >
-              <option value="active">Sort: Most active</option>
-              <option value="score">Sort: Highest avg score</option>
-              <option value="improved">Sort: Most improved</option>
-              <option value="uploads">Sort: Most uploads</option>
-              <option value="newest">Sort: Newest</option>
-            </select>
-          </div>
-
-          <div className="adm-table-wrap">
-            <table className="adm-table">
-              <thead>
-                <tr>
-                  <th>Customer</th>
-                  <th>Activity Progress</th>
-                  <th>Score &amp; Trend</th>
-                  <th>Draws Most</th>
-                  <th>Uses Most</th>
-                  <th>Last Active</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {filteredUsers.map((u) => {
-                  const totalAct = u.practice_count + u.contributions.total;
-                  const actPct = Math.round((totalAct / maxActivity) * 100);
-                  return (
-                    <tr key={u.email} onClick={() => openUser(u.email)} className="adm-user-row">
-                      <td>
-                        <div className="adm-cell-user">
-                          <span className="adm-avatar-sm" aria-hidden="true">{String(u.name || "?").slice(0, 1).toUpperCase()}</span>
-                          <div>
-                            <strong>
-                              {u.name} <span className={`role-badge role-${u.role}`}>{u.role}</span>
-                            </strong>
-                            <small>{u.email}</small>
-                            {u.child_email && <small className="adm-rel-hint">↳ Child: {u.child_email}</small>}
-                            {u.parent_emails?.length > 0 && <small className="adm-rel-hint">↳ {u.parent_emails.length} linked parent{u.parent_emails.length === 1 ? "" : "s"}</small>}
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <div className="adm-cell-prog">
-                          <small>{u.practice_count} practice · {u.contributions.total} uploads</small>
-                          <div className="adm-prog-track"><span className="adm-prog-fill tone-indigo" style={{ width: `${Math.max(totalAct ? 6 : 0, actPct)}%` }} /></div>
-                        </div>
-                      </td>
-                      <td>
-                        {u.practice_count ? (
-                          <div className="adm-cell-score">
-                            <strong>{u.avg_score}%</strong>
-                            <span className="level-pill-sm">{u.current_level}</span>
-                            {u.practice_count > 1 && (
-                              <span className={`delta-pill${u.delta > 0 ? " is-up" : u.delta < 0 ? " is-down" : ""}`}>
-                                {u.delta > 0 ? `▲ +${u.delta}%` : u.delta < 0 ? `▼ ${u.delta}%` : "Steady"}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="adm-muted">No scores yet</span>
-                        )}
-                      </td>
-                      <td>{u.most_drawn_fruit ? fruitLabel(u.most_drawn_fruit.fruit) : <span className="adm-muted">—</span>}</td>
-                      <td>
-                        <div className="adm-cell-tools">
-                          <span>{u.most_used_tool ? toolLabel(u.most_used_tool.tool) : "—"}</span>
-                          {u.favorite_mode && (
-                            <small>{MODE_META[u.favorite_mode.mode]?.emoji} {MODE_META[u.favorite_mode.mode]?.label}</small>
-                          )}
-                        </div>
-                      </td>
-                      <td><small>{fmtRelative(u.last_active)}</small></td>
-                      <td className="adm-cell-cta"><span>Inspect →</span></td>
-                    </tr>
-                  );
-                })}
-                {filteredUsers.length === 0 && (
-                  <tr><td colSpan={7} className="adm-muted" style={{ textAlign: "center", padding: 24 }}>No matching users found.</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        </>
       )}
 
       {/* ---------------- EXPLORE (VICE VERSA) TAB ---------------- */}

@@ -1,15 +1,17 @@
 import { createElement } from "react";
-import ART, { FruitPhoto } from "../components/FruitArt";
+
+import FruitIcon from "../components/FruitIcon";
 
 const art = (id) => () => ART[id]();
 // Real colour photo (extracted WebP) — used everywhere a fruit picture is shown.
-const photo = (id, alt) => () => createElement(FruitPhoto, { id, alt });
+
+const icon = (id) => () => createElement(FruitIcon, { id });
 
 export const FRUITS = [
   {
     id: "apple",
     name: "Apple",
-    Art: photo("apple", "Red apple photo"),
+    Art: icon("apple"),
     tone: "coral",
     note: "A classic round fruit with a crisp crunch.",
     steps: [
@@ -21,7 +23,7 @@ export const FRUITS = [
   {
     id: "banana",
     name: "Banana",
-    Art: photo("banana", "Banana photo"),
+    Art: icon("banana"),
     tone: "sunshine",
     note: "Big smiling curves make this super fun to draw.",
     steps: [
@@ -33,7 +35,7 @@ export const FRUITS = [
   {
     id: "blackberry",
     name: "Blackberry",
-    Art: photo("blackberry", "Blackberries photo"),
+    Art: icon("blackberry"),
     tone: "lavender",
     note: "Tiny bumpy circles build a yummy berry.",
     steps: [
@@ -45,7 +47,7 @@ export const FRUITS = [
   {
     id: "blueberry",
     name: "Blueberry",
-    Art: photo("blueberry", "Blueberries photo"),
+    Art: icon("blueberry"),
     tone: "sky",
     note: "Small, plump, and cute with a star crown.",
     steps: [
@@ -57,7 +59,7 @@ export const FRUITS = [
   {
     id: "grapes",
     name: "Grapes",
-    Art: photo("grapes", "Purple grapes photo"),
+    Art: icon("grapes"),
     tone: "lavender",
     note: "Practice repeating circle shapes in a bunch.",
     steps: [
@@ -69,7 +71,7 @@ export const FRUITS = [
   {
     id: "pear",
     name: "Pear",
-    Art: photo("pear", "Green pear photo"),
+    Art: icon("pear"),
     tone: "mint",
     note: "Try a soft curvy outline — narrow top, round bottom.",
     steps: [
@@ -81,7 +83,7 @@ export const FRUITS = [
   {
     id: "pineapple",
     name: "Pineapple",
-    Art: photo("pineapple", "Pineapple photo"),
+    Art: icon("pineapple"),
     tone: "sunshine",
     note: "Add a spiky green crown and criss-cross pattern.",
     steps: [
@@ -93,7 +95,7 @@ export const FRUITS = [
   {
     id: "strawberry",
     name: "Strawberry",
-    Art: photo("strawberry", "Strawberry photo"),
+    Art: icon("strawberry"),
     tone: "coral",
     note: "A sweet heart-shaped berry with tiny seeds.",
     steps: [
@@ -105,7 +107,7 @@ export const FRUITS = [
   {
     id: "watermelon",
     name: "Watermelon",
-    Art: photo("watermelon", "Watermelon photo"),
+    Art: icon("watermelon"),
     tone: "mint",
     note: "Make a juicy slice with green rind and seeds.",
     steps: [
@@ -121,8 +123,8 @@ export const DRAWING_MODES = [
     id: "practice",
     label: "Training",
     emoji: "🖼️",
-    hint: "Follow the real fruit photo & step-by-step tip.",
-    detail: "Pick a colorful fruit and keep its photo and tips beside your canvas.",
+    hint: "Follow the fruit drawing & step-by-step tip.",
+    detail: "Pick a colorful fruit and keep its drawing and tips beside your canvas.",
     tone: "lavender",
   },
   {

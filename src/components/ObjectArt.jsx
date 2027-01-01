@@ -3,6 +3,7 @@
 // Custom objects added by a user render their own uploaded reference image if
 // provided, or a friendly emoji fallback.
 
+import FruitIcon, { fruitIconUrl } from "./FruitIcon";
 import { useState } from "react";
 import { referencePhotoFor } from "../data/referencePhotos";
 
@@ -59,6 +60,7 @@ export function objectImage(slug) {
 //   2. A user-uploaded Cloudinary reference photo (reference_url)
 //   3. The object emoji as a last resort
 export function ObjectArt({ slug, referenceUrl = "", emoji = "" }) {
+  if (fruitIconUrl(slug)) return <FruitIcon id={slug} />;
   const refPhoto = referencePhotoFor(slug);
   const [photoFailed, setPhotoFailed] = useState(false);
 

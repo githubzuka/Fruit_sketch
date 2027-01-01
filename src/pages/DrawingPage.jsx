@@ -1,3 +1,4 @@
+import FruitIcon from "../components/FruitIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import DrawingCanvas from "../components/DrawingCanvas";
@@ -13,7 +14,7 @@ function randomFruit() {
   return FRUITS[Math.floor(Math.random() * FRUITS.length)];
 }
 
-const CONFETTI = ["🍎", "🍌", "🍇", "🍓", "⭐", "✨", "🍉", "🍐"];
+const CONFETTI = ["apple", "banana", "grapes", "strawberry", "⭐", "✨", "watermelon", "pear"];
 
 function Confetti() {
   const pieces = useMemo(
@@ -36,7 +37,7 @@ function Confetti() {
           key={p.id}
           style={{ left: `${p.left}%`, fontSize: p.size, animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s`, "--drift": `${p.drift}px` }}
         >
-          {p.emoji}
+          {p.emoji.length > 2 ? <FruitIcon id={p.emoji} /> : p.emoji}
         </span>
       ))}
     </div>
@@ -501,7 +502,7 @@ export default function DrawingPage({ mode, onSelectMode, isSignedIn, onRequireA
                   <div className="learn-hero-blurb">
                     <span className="eyebrow">LEARN TO DRAW</span>
                     <h2>Draw a fruit. Get your score.</h2>
-                    <p>Draw with a real fruit photo. Get an AI score. Track progress.</p>
+                    <p>Draw with a fruit drawing. Get an AI score. Track progress.</p>
                   </div>
                   <ModePicker onSelect={onSelectMode} usage={usage} isSignedIn={isSignedIn} guestRemaining={isSignedIn ? null : guestRemaining} />
                 </>

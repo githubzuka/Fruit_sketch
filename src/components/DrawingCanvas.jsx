@@ -268,14 +268,14 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(
       <aside className="worker-side-panel" aria-label="Reference and submit">
         <div className="reference-corner">
           <div className="reference-corner-head">
-            <strong>{mode === "practice" ? "Reference photo" : "Your target"}</strong>
+            <strong>{mode === "practice" ? "Reference drawing" : "Your target"}</strong>
             {mode === "practice" && (
               <button
                 type="button"
                 className="reference-hide"
                 onClick={() => setRefHidden((v) => !v)}
                 aria-pressed={refHidden}
-                title={refHidden ? "Show the reference photo on the canvas" : "Hide the reference photo on the canvas"}
+                title={refHidden ? "Show the reference drawing on the canvas" : "Hide the reference drawing on the canvas"}
               >
                 {refHidden ? "Show" : "Hide"}
               </button>

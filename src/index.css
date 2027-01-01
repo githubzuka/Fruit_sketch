@@ -9067,3 +9067,66 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   Narrow screens: stop long content widening its container
+   ========================================================= */
+.auth-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.profile-hero-copy {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.profile-hero-copy h1,
+.profile-hero-copy p,
+.parent-link-card strong {
+  overflow-wrap: anywhere;
+}
+
+/* Room for the selected swatch, which is scaled up and ringed */
+.toolbar-group.color-grid {
+  padding: 4px;
+}
+
+/* Admin: four platform cards on top, two user cards on the Users tab */
+.adm-kpi-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.adm-kpi-grid.adm-user-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1080px) {
+  .adm-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Drawn fruit icons: fit inside their box, never cropped or oversized. */
+img.fruit-icon {
+  display: block;
+  margin: 0 auto;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 96px !important;
+  max-height: 96px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+.score-bar-label img.fruit-icon { max-width: 20px !important; max-height: 20px !important; }
+.report-thumb-emoji img.fruit-icon { max-width: 48px !important; max-height: 48px !important; }
+.tagline-icon { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; }
+.confetti-piece img.fruit-icon, [class*="confetti"] img.fruit-icon { width: 24px !important; height: 24px !important; }
+
+
+/* Each box sets the icon size, so the whole drawing stays inside it. */
+span img.fruit-icon, div img.fruit-icon, picture img.fruit-icon { max-width: min(96px, 100%) !important; max-height: min(96px, 100%) !important; min-height: 0; }
+.template-illustration img.fruit-icon, .fruit-choice-image img.fruit-icon { width: 100% !important; height: 72px !important; max-height: 72px !important; align-self: center; }
+.tagline-icon img.fruit-icon { max-width: 16px !important; max-height: 16px !important; }
+.score-bar-label img.fruit-icon { max-width: 20px !important; max-height: 20px !important; }
+.report-thumb-emoji img.fruit-icon { max-width: 48px !important; max-height: 48px !important; }

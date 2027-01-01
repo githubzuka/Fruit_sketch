@@ -37,9 +37,9 @@ export default function ChoosePage() {
           <p>Choose Training, Test or Surprise mode and sketch a fruit on the canvas.</p>
           {usage && (
             <ul className="choose-usage">
-              <li>Training · {usage.remaining.practice} left</li>
-              <li>Test · {usage.remaining.test} left</li>
-              <li>Surprise · {usage.remaining.bonus} left</li>
+              <li>Training · {usage.remaining.practice == null ? "unlimited" : `${usage.remaining.practice} left`}</li>
+              <li>Test · {usage.remaining.test == null ? "unlimited" : `${usage.remaining.test} left`}</li>
+              <li>Surprise · {usage.remaining.bonus == null ? "unlimited" : `${usage.remaining.bonus} left`}</li>
             </ul>
           )}
           <span className="choose-cta">Start drawing →</span>
