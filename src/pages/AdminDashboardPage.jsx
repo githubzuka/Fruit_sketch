@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   fetchAdminOverview,
+  deleteAdminUser,
   fetchAdminUser,
   featureContributor,
   featureImage,
@@ -256,7 +257,21 @@ function UserDetailDrawer({
   onSelectUser,
   onToggleFeatureImage,
   busyId,
+  onDeleted,
 }) {
+  const [confirming, setConfirming] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
+  const removeUser = () => {
+    setDeleting(true);
+    setDeleteError("");
+    deleteAdminUser(email)
+      .then(onDeleted)
+      .catch((err) => setDeleteError(err.message))
+      .finally(() => setDeleting(false));
+  };
+
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -322,6 +337,26 @@ function UserDetailDrawer({
 
         {!loading && !error && detail && (
           <div className="adm-drawer-body">
+            {detail.role !== "admin" && (
+              <div className="adm-delete-user">
+                {confirming === email ? (
+                  <>
+                    <span>Delete {email} permanently? Scores and reports are lost.</span>
+                    <button type="button" className="button adm-delete-button" disabled={deleting} onClick={removeUser}>
+                      {deleting ? "Deleting…" : "Yes, delete"}
+                    </button>
+                    <button type="button" className="button button-ghost" disabled={deleting} onClick={() => setConfirming(null)}>
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="button adm-delete-button" onClick={() => setConfirming(email)}>
+                    🗑️ Delete user
+                  </button>
+                )}
+                {deleteError && <p className="form-error">{deleteError}</p>}
+              </div>
+            )}
             {/* Identity Header */}
             <header className="adm-user-hero">
               <span className="adm-user-avatar" aria-hidden="true">
@@ -1293,6 +1328,7 @@ export default function AdminDashboardPage() {
           onSelectUser={openUser}
           onToggleFeatureImage={toggleImage}
           busyId={busyName}
+          onDeleted={() => { closeDrawer(); load(true); }}
         />
       )}
     </main>

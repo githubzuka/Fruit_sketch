@@ -1432,6 +1432,25 @@ def admin_user_detail(email):
     })
 
 
+@app.route("/admin/user/<path:email>", methods=["DELETE"])
+def admin_delete_user(email):
+    """Delete an account and its usage. Contributed sketches stay in the dataset."""
+    admin = current_user() or {}
+    if admin.get("role") != "admin":
+        return jsonify({"error": "Admin access only"}), 403
+
+    target_email = str(email or "").strip().lower()
+    target = users_collection.find_one({"email": target_email})
+    if not target:
+        return jsonify({"error": "User not found"}), 404
+    if target.get("role") == "admin":
+        return jsonify({"error": "Admin accounts cannot be deleted"}), 400
+
+    users_collection.delete_one({"email": target_email})
+    usage_collection.delete_one({"email": target_email})
+    return jsonify({"message": "User deleted"})
+
+
 @app.route("/admin/feature-contributor", methods=["POST"])
 def admin_feature_contributor():
     if (current_user() or {}).get("role") != "admin":

@@ -9130,3 +9130,17 @@ span img.fruit-icon, div img.fruit-icon, picture img.fruit-icon { max-width: min
 .tagline-icon img.fruit-icon { max-width: 16px !important; max-height: 16px !important; }
 .score-bar-label img.fruit-icon { max-width: 20px !important; max-height: 20px !important; }
 .report-thumb-emoji img.fruit-icon { max-width: 48px !important; max-height: 48px !important; }
+
+/* Admin: delete user */
+.adm-delete-user { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.adm-delete-button { background: #c62828; color: #fff; }
+
+/* Open menu: rows instead of one tall column, so it fits without scrolling */
+.header-nav-wrap.is-open .quick-nav,
+.header-nav-wrap.is-open .header-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.header-nav-wrap.is-open { height: auto; max-height: calc(100vh - 64px); gap: 10px; }
+.header-nav-wrap.is-open .nav-tile { flex-direction: column; justify-content: center; width: auto; height: auto; min-height: 56px; padding: 6px 2px; gap: 4px; text-align: center; }
+.header-nav-wrap.is-open .nav-tile-label { display: block; font-size: 12px; white-space: normal; }
+.header-nav-wrap.is-open .header-mode-pills { display: flex; flex-direction: row; gap: 8px; }
+.header-nav-wrap.is-open .mode-pill { flex: 1; min-width: 0; justify-content: center; }
+.header-nav-wrap.is-open .header-link { justify-content: center; text-align: center; padding-inline: 4px; }

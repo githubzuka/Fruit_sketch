@@ -134,6 +134,12 @@ export async function fetchAdminUser(email) {
   return handle(await apiFetch(`${API_BASE}/admin/user/${encodeURIComponent(email)}`, FETCH_OPTS));
 }
 
+export async function deleteAdminUser(email) {
+  return handle(await apiFetch(`${API_BASE}/admin/user/${encodeURIComponent(email)}`, {
+    method: "DELETE", credentials: "include",
+  }));
+}
+
 export async function featureContributor(name, featured) {
   return handle(await apiFetch(`${API_BASE}/admin/feature-contributor`, {
     method: "POST", credentials: "include",
